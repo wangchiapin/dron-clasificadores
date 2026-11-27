@@ -15,7 +15,9 @@ HOOK = ("window.__dron={get state(){return state},get round(){return round},get 
         "get qT(){return qT},setQT(v){qT=v},get ammo(){return ammo},get reloadAt(){return reloadAt},get hintUsed(){return hintUsed},"
         "get gates(){return gates},get playT(){return playT},get gHead(){return gHead},get gFar(){return gFar},D,cfg,tilt,"
         "get MBANK(){return MBANK},get MPOOL(){return MPOOL},get SETS(){return SETS},get GROUPS(){return GROUPS},get MWLIST(){return MWLIST},"
-        "pickArena,buildArena,lineBlocked,groundH,wallDist,scopeLabel,get ring(){return hintRing},TOTAL,ARENA_N,HIT,TRAVEL,SPEEDS,GTURN};\n" + MARK)
+        "pickArena,buildArena,lineBlocked,groundH,wallDist,scopeLabel,get ring(){return hintRing},TOTAL,ARENA_N,HIT,TRAVEL,SPEEDS,GTURN,"
+        "get hp(){return hp},setHP(v){hp=v},get guns(){return guns},get shells(){return shells},get warn(){return aaWarn},get stillT(){return stillT},setStill(v){stillT=v},"
+        "get aaLast(){return aaLast},setAALast(v){aaLast=v},get picks(){return radarPicks},fireGun,pickRadar,AA_RANGE,AA_N};\n" + MARK)
 PATCHED = SRC.replace(MARK, HOOK, 1)
 # Chrome 不讓 file:// 頁面用 fetch 讀 file:// 檔，所以測試版把題庫網址換成假網址再由測試端送出（遊戲其餘程式不動）
 assert PATCHED.count("await fetch(path, {cache:'no-cache'})") == 1
@@ -23,6 +25,9 @@ PATCHED = PATCHED.replace("await fetch(path, {cache:'no-cache'})", "await fetch(
 # 測試瀏覽器用軟體繪圖，3D 畫面一秒只畫得出約 5 張，遊戲時間會變得很慢；測試版改成每 12 個畫面才真的畫一次（遊戲計算照常每個畫面跑）
 assert PATCHED.count("update(dt, now); renderer.render(scene, camera);") == 1
 PATCHED = PATCHED.replace("update(dt, now); renderer.render(scene, camera);", "update(dt, now); window.__rc=(window.__rc||0)+1; if (window.__rc % 12 === 0) renderer.render(scene, camera);")
+# 高射炮會隨機扣血，其他項目的測試先讓它停火（window.__noAA），高射炮自己的測試再打開
+assert PATCHED.count("if (!aaWarn && qT >= AA_START") == 1
+PATCHED = PATCHED.replace("if (!aaWarn && qT >= AA_START", "if (!window.__noAA && !aaWarn && qT >= AA_START")
 THREE = open('/tmp/pp/node_modules/three/build/three.module.js', encoding='utf-8').read()
 DATA = {n: open(os.path.join(HERE, '..', 'data', n), encoding='utf-8').read() for n in ('classifiers.csv', 'measure-words.csv', 'words.csv')}
 FLAGS = {'data': dict(DATA), 'status': {}}
@@ -50,8 +55,9 @@ def route(r):
     r.abort()
 common.route = route
 
+VIS = "()=>[...document.querySelectorAll('#rdDots g')].map((g,i)=>g.style.display==='none'?-1:i).filter(i=>i>=0)"
 def page(p, extra=None, width=900, height=480, wait=2500):
-    return open_page(p, settings=None, width=width, height=height, wait=wait, extra_init=extra)
+    return open_page(p, settings=None, width=width, height=height, wait=wait, extra_init='window.__noAA=true;' + (extra or ''))
 
 def J(pg, expr, arg=None): return pg.evaluate("a=>{const J=window.__dron;%s}" % expr, arg)
 def wait_state(pg, st, ms=8000):
@@ -153,7 +159,7 @@ with sync_playwright() as p:
     # ───── 4) 射擊玩法：真的開火 ─────
     b, pg, errs = page(p)
     start(pg, 'shoot')
-    R.check(J(pg, "return [J.state,J.round,J.score,J.lives]") == ['play', 1, 0, 3], '開局：第 1 題、0 分、3 條命')
+    R.check(J(pg, "return [J.state,J.round,J.score,J.hp]") == ['play', 1, 0, 100] and pg.inner_text('#hpN') == '100' and pg.is_visible('#hpBar') and not pg.is_visible('#lf'), '開局：第 1 題、0 分、血量 100（血條取代 3 條命）')
     R.check(not pg.is_visible('#menu') and pg.inner_text('#pz').startswith('一＿'), '提示「%s」' % pg.inner_text('#pz'))
     R.check(pg.inner_text('#ps') == J(pg, "return J.target.es"), '西文提示：' + pg.inner_text('#ps'))
     R.check(J(pg, "return J.targets.filter(t=>!t.dead).length") >= 10, '場上有量詞靶 %d 個' % J(pg, "return J.targets.length"))
@@ -162,7 +168,7 @@ with sync_playwright() as p:
     # 答對
     a = aim_at(pg, J(pg, "return J.curAns")); R.check(a and a['ok'], '找到不被擋住的射擊位置')
     pg.wait_for_timeout(200); fire(pg)
-    R.check(J(pg, "return [J.score,J.correct,J.lives]") == [100, 1, 3], '射中正確量詞：+100、答對 1、命不變：%s' % J(pg, "return [J.score,J.correct,J.lives]"))
+    R.check(J(pg, "return [J.score,J.correct,J.hp]") == [100, 1, 100], '射中正確量詞：+100、答對 1、滿血不超過 100：%s' % J(pg, "return [J.score,J.correct,J.hp]"))
     R.check('good' in (pg.get_attribute('#fb', 'class') or ''), '顯示答對回饋：' + pg.inner_text('#fb').replace('\n', ' ')[:30])
     R.check(pg.inner_text('#ammo').count('●') == 5, '彈匣少一發')
     pg.wait_for_timeout(2300)
@@ -170,26 +176,26 @@ with sync_playwright() as p:
     # 射錯
     wrong = J(pg, "const t=J.targets.find(x=>!x.dead&&!J.target.a.includes(x.m));return t.m")
     a = aim_at(pg, wrong); pg.wait_for_timeout(200); fire(pg)
-    R.check(J(pg, "return [J.score,J.lives]") == [100, 2], '射中錯的量詞：命 −1、不加分：%s' % J(pg, "return [J.score,J.lives]"))
+    R.check(J(pg, "return [J.score,J.hp]") == [100, 80] and pg.inner_text('#hpN') == '80', '射中錯的量詞：血 −20、不加分：%s' % J(pg, "return [J.score,J.hp]"))
     R.check('bad' in (pg.get_attribute('#fb', 'class') or '') and '正確是' in pg.inner_text('#fb'), '顯示射錯回饋與正確答案')
     R.check(J(pg, "return !!J.ring"), '射錯後正確量詞出現提示圈')
     R.check(J(pg, "return J.state") == 'fb', '回饋時間內不能再射（鎖定）')
-    sc0 = J(pg, "return [J.score,J.lives]"); fire(pg, hit=False)
-    R.check(J(pg, "return [J.score,J.lives]") == sc0, '回饋期間按射擊：沒有作用')
+    sc0 = J(pg, "return [J.score,J.hp]"); fire(pg, hit=False)
+    R.check(J(pg, "return [J.score,J.hp]") == sc0, '回饋期間按射擊：沒有作用')
     pg.wait_for_timeout(3300)
     R.check(J(pg, "return J.round") == 3, '回饋結束換第 3 題')
     # 提示：20 秒
     J(pg, "J.setQT(19.95)"); pg.wait_for_function("window.__dron.hintUsed", timeout=10000); pg.wait_for_timeout(300)
     R.check(J(pg, "return J.hintUsed"), '20 秒沒找到：進入提示狀態（該題只得 50 分）')
-    R.check(pg.evaluate("document.getElementById('hintA').style.display") == 'block' and J(pg, "return !!J.ring"), '出現方向箭頭與提示圈')
-    R.check('約' in pg.inner_text('#hintL') and ' m' in pg.inner_text('#hintL'), '方向文字：' + pg.inner_text('#hintL'))
+    R.check(pg.evaluate(VIS) == [J(pg, "return J.picks.findIndex(t=>t.m===J.curAns)")] and J(pg, "return !!J.ring"), '提示：雷達只剩正確的那一點＋提示圈')
+    R.check(pg.locator('#hintA').count() == 0, '舊的方向箭頭已拿掉')
     aim_at(pg, J(pg, "return J.curAns")); pg.wait_for_timeout(200); fire(pg)
     R.check(J(pg, "return J.score") == 150, '有用提示答對只得 50 分：%s' % J(pg, "return J.score"))
     pg.wait_for_timeout(2300)
     # 沒打中任何東西：不判定
     J(pg, "const D=J.D;D.y=60;D.x=0;D.z=0;D.yaw=0")
-    s0 = J(pg, "return [J.score,J.lives,J.state]"); fire(pg, hit=False); pg.wait_for_timeout(1500)
-    R.check(J(pg, "return [J.score,J.lives,J.state]") == s0, '打空：不扣分、不扣命、仍可作答')
+    s0 = J(pg, "return [J.score,J.hp,J.state]"); fire(pg, hit=False); pg.wait_for_timeout(1500)
+    R.check(J(pg, "return [J.score,J.hp,J.state]") == s0, '打空：不扣分、不扣血、仍可作答')
     R.check(not errs, '沒有網頁錯誤 %s' % errs)
     b.close()
 
@@ -232,7 +238,7 @@ with sync_playwright() as p:
     R.check('答對 10 / 10' in pg.inner_text('#endC') and '全部量詞' in pg.inner_text('#endC'), '結算：' + pg.inner_text('#endC'))
     R.check('保留所有權利' in pg.inner_text('#end .cpr') and 'Todos los derechos reservados' in pg.inner_text('#end .cpr') and pg.is_visible('#end .cpr'), '結算畫面有版權聲明')
     pg.click('#again'); pg.wait_for_timeout(500)
-    R.check(J(pg, "return [J.state,J.round,J.score,J.lives]") == ['play', 1, 0, 3] and not pg.is_visible('#end'), '再玩一次：歸零重來')
+    R.check(J(pg, "return [J.state,J.round,J.score,J.hp]") == ['play', 1, 0, 100] and not pg.is_visible('#end'), '再玩一次：歸零重來、血量回滿')
     pg.click('#menuBtn'); pg.wait_for_timeout(200)
     R.check(pg.is_visible('#menu') and J(pg, "return J.state") == 'menu', '遊戲中按選單：回選單')
     pg.locator('#menu .cpr').scroll_into_view_if_needed(); pg.wait_for_timeout(100)
@@ -243,16 +249,17 @@ with sync_playwright() as p:
     R.check(not errs, '沒有網頁錯誤 %s' % errs)
     b.close()
 
-    # 三次射錯 → 任務失敗
+    # 五次射錯 → 任務失敗
     b, pg, errs = page(p)
     start(pg, 'shoot'); pg.select_option('#mwSel', 'all') if False else None
-    for i in range(3):
+    for i in range(5):
         wait_state(pg, 'play', 6000)
+        if i == 4: R.check(J(pg, "return J.hp") == 20 and 'low' in pg.get_attribute('#hpW', 'class'), '射錯四次：剩 20、血條變紅，還沒結束')
         wrong = J(pg, "return J.targets.find(x=>!x.dead&&!J.target.a.includes(x.m)).m")
         aim_at(pg, wrong); pg.wait_for_timeout(120); fire(pg)
         pg.wait_for_timeout(3300)
     wait_state(pg, 'end', 6000)
-    R.check(pg.inner_text('#endT') == '任務失敗' and pg.inner_text('#endS') == '0', '三次射錯：任務失敗')
+    R.check(pg.inner_text('#endT') == '任務失敗' and pg.inner_text('#endS') == '0', '五次射錯：任務失敗')
     pg.click('#toMenu'); R.check(pg.is_visible('#menu') and not pg.is_visible('#end'), '結算畫面「回選單」')
     b.close()
 
@@ -406,6 +413,155 @@ with sync_playwright() as p:
     R.check(J(pg, "return J.D.yaw") > w1 + 0.2, 'Q 向左轉（E 反向）')
     J(pg, "J.D.y=200"); pg.wait_for_timeout(200); R.check(J(pg, "return J.D.y") <= 70.01, '高度上限 70 公尺')
     J(pg, "J.D.y=-50"); pg.wait_for_timeout(200); R.check(J(pg, "return J.D.y") >= 1.4, '不能穿到地面以下')
+    R.check(not errs, '沒有網頁錯誤 %s' % errs)
+    b.close()
+
+    # ───── 9) 速度上限 ─────
+    for mode, lim in (('shoot', {'w': ('vf', 28), 's': ('vf', -14), 'd': ('vs', 16), 'ArrowUp': ('vy', 12)}),
+                      ('gate', {'d': ('vs', 10), 'ArrowUp': ('vy', 8)})):
+        b, pg, errs = page(p)
+        start(pg, mode)
+        for key, (v, want) in lim.items():
+            J(pg, "const D=J.D;D.x=0;D.z=0;D.y=%s;D.yaw=0;D.vf=D.vs=D.vy=0" % (5 if key == 'ArrowUp' else 55))
+            if mode == 'gate' and key == 'd': pg.click('#menuBtn'); pg.click('#go'); pg.wait_for_timeout(200); J(pg, "J.D.y=55")
+            t0 = J(pg, "return J.playT"); pg.keyboard.down(key)
+            pg.wait_for_function("window.__dron.playT>%f" % (t0 + 1.7), timeout=30000)
+            got = J(pg, "return J.D.%s" % v); kmh = pg.inner_text('#spd'); pg.keyboard.up(key)
+            R.check(abs(got - want) < abs(want)*0.03 + 0.1, f'{mode} 按 {key}：速度上限 {want}（實際 {got:.1f}，畫面 {kmh}）')
+        b.close()
+
+    # ───── 10) 雷達與版面 ─────
+    b, pg, errs = page(p)
+    start(pg, 'shoot')
+    stats = {'n': set(), 'one': True, 'pos': set()}
+    for k in range(30):
+        pg.click('#menuBtn'); pg.click('#go'); pg.wait_for_timeout(60)
+        r = J(pg, "return {n:J.picks.length,uniq:new Set(J.picks).size,ok:J.picks.filter(t=>J.target.a.includes(t.m)).map(t=>t.m),ans:J.curAns,i:J.picks.findIndex(t=>t.m===J.curAns)}")
+        stats['n'].add((r['n'], r['uniq'])); stats['pos'].add(r['i'])
+        if r['ok'] != [r['ans']]: stats['one'] = False
+    R.check(stats['n'] == {(3, 3)} and stats['one'], '雷達 30 局：每次 3 個不同候選點，只有 1 個是正確答案')
+    R.check(stats['pos'] == {0, 1, 2}, '正確答案的順序是打亂的：%s' % stats['pos'])
+    pg.wait_for_timeout(300)
+    R.check(pg.evaluate(VIS) == [0, 1, 2], '提示前三個點都顯示')
+    up = J(pg, """const t=J.targets.find(x=>x.m===J.curAns),P=t.obj.position,D=J.D,up=P.y>30;
+      for(let k=0;k<16;k++){const g=k*Math.PI/8,x=P.x+Math.cos(g)*60,z=P.z+Math.sin(g)*60;if(J.wallDist(x,z)<12)continue;
+        D.x=x;D.z=z;D.y=up?P.y-20:P.y+20;D.vf=D.vs=D.vy=0;D.yaw=Math.atan2(P.x-x,P.z-z)+Math.PI;break}return up""")
+    pg.wait_for_timeout(400)
+    i = J(pg, "return J.picks.findIndex(t=>t.m===J.curAns)")
+    tr = pg.evaluate("i=>document.querySelectorAll('#rdDots g')[i].getAttribute('transform')", i); x, y = [float(v) for v in re.findall(r'-?[\d.]+', tr)]
+    arrow = pg.evaluate("i=>document.querySelectorAll('#rdDots g')[i].querySelector('text').textContent", i)
+    R.check(abs(x) < 2 and y < -10, '正對目標：紅點在雷達正上方 (%.1f, %.1f)' % (x, y))
+    R.check(arrow == ('▲' if up else '▼'), '目標比較%s：顯示 %s（%s）' % ('高' if up else '低', '▲' if up else '▼', arrow))
+    J(pg, "J.D.yaw+=Math.PI/2"); pg.wait_for_timeout(300)
+    tr = pg.evaluate("i=>document.querySelectorAll('#rdDots g')[i].getAttribute('transform')", i); x, y = [float(v) for v in re.findall(r'-?[\d.]+', tr)]
+    R.check(x > 10 and abs(y) < 2, '機頭向左轉 90°：紅點跑到右邊 (%.1f, %.1f)' % (x, y))
+    J(pg, "J.D.yaw=Math.PI/2"); pg.wait_for_timeout(300)
+    nx = float(pg.get_attribute('#rdN', 'x'))
+    R.check(nx > 35, '面向西邊：N 在右邊 (x=%.0f)' % nx)
+    b.close()
+    for w, h in ((844, 390), (900, 480), (667, 375), (1440, 800)):
+        b, pg, errs = page(p, width=w, height=h)
+        pg.check('#optPy'); start(pg, 'shoot'); pg.wait_for_timeout(300)
+        box = {k: pg.locator(q).bounding_box() for k, q in (('雷達', '#radar'), ('速度', '#spdBox'), ('右搖桿', '#rs'), ('搖桿字', '#rs .l'), ('射擊', '#fire'), ('題目', '#prompt'), ('選單', '#menuBtn'), ('分數', '#hpW'))}
+        hit = lambda a, c: a['x'] < c['x'] + c['width'] and c['x'] < a['x'] + a['width'] and a['y'] < c['y'] + c['height'] and c['y'] < a['y'] + a['height']
+        box['分數']['width'] += 11 * pg.evaluate("document.getElementById('hpW').getBoundingClientRect().width / document.getElementById('hpW').offsetWidth")   # 外框比血條寬一點
+        pairs = [(a, c) for a, c in (('雷達', '速度'), ('雷達', '右搖桿'), ('雷達', '搖桿字'), ('雷達', '射擊'), ('雷達', '題目'), ('速度', '選單'), ('分數', '題目')) if hit(box[a], box[c])]
+        R.check(not pairs and box['雷達']['x'] + box['雷達']['width'] <= w and not pg.is_visible('#hdBox'), f'{w}×{h} 版面不重疊 {pairs}')
+        b.close()
+
+    # ───── 11) 高射炮 ─────
+    b, pg, errs = page(p)
+    start(pg, 'shoot')
+    r = J(pg, """const bad=[];let minT=99;for(let k=0;k<60;k++){J.buildArena();const g=J.guns;
+      if(g.length!==6||g.filter(x=>x.kind==='tone').length!==3)bad.push('數量'+g.length);
+      if(g.some(x=>Math.hypot(x.x,x.z-6)<110))bad.push('太靠近出生點');
+      if(g.some(x=>J.groundH(x.x,x.z)<-0.2))bad.push('在河裡');
+      if(g.some(x=>J.wallDist(x.x,x.z)<22))bad.push('卡岩壁');
+      for(const t of J.targets)for(const x of g){const d=Math.hypot(t.obj.position.x-x.x,t.obj.position.z-x.z);if(d<(t.gnd?30:18))bad.push('量詞疊到砲')}
+      minT=Math.min(minT,J.targets.length)}
+      let cov=0,N=0;for(let k=0;k<4000;k++){const a=Math.random()*6.283,r=Math.sqrt(Math.random())*260;const x=Math.cos(a)*r,z=Math.sin(a)*r;N++;if(J.guns.some(g=>Math.hypot(g.x-x,g.z-z)<=J.AA_RANGE))cov++}
+      return {bad:[...new Set(bad)],minT,cov:cov/N}""")
+    R.check(not r['bad'], '重蓋場地 60 次：聲調砲、大喇叭各 3 座，位置都合理 %s' % r['bad'])
+    R.check(r['minT'] == 30, '加了高射炮後場上仍有 30 個量詞（最少 %d）' % r['minT'])
+    print('       射程涵蓋場地約 %d%%' % round(r['cov']*100))
+    pg.click('#menuBtn'); R.check(J(pg, "return [J.guns.length,J.shells.length,J.warn]") == [0, 0, None], '回選單：高射炮和砲彈清掉')
+    pg.click('#go'); pg.wait_for_timeout(400)
+    NEAR = """const D=J.D;for(const g of J.guns)for(let k=0;k<16;k++){const a=k*Math.PI/8,x=g.x+Math.cos(a)*45,z=g.z+Math.sin(a)*45;
+      if(J.lineBlocked(g.x,g.z,x,z)||J.wallDist(x,z)<12||J.guns.some(o=>o!==g&&Math.hypot(o.x-x,o.z-z)<=J.AA_RANGE))continue;
+      D.x=x;D.z=z;D.y=40;D.yaw=Math.atan2(g.x-x,g.z-z)+Math.PI;D.vf=D.vs=D.vy=0;return J.guns.indexOf(g)}return -1"""
+    gi = J(pg, NEAR); R.check(gi >= 0, '停在一座砲 45 公尺外'); pg.wait_for_timeout(200)
+    ry = J(pg, "const g=J.guns[a];return [g.obj.rotation.y,Math.atan2(J.D.x-g.x,J.D.z-g.z)]", gi)
+    R.check(abs(ry[0] - ry[1]) < 0.01, '砲口轉向無人機')
+    J(pg, "J.setQT(0);J.setAALast(-99);window.__noAA=false")
+    pg.wait_for_function("window.__dron.qT>2.5", timeout=30000); R.check(J(pg, "return J.warn===null&&J.shells.length===0&&J.aaLast===-99"), '每題開頭 3 秒不開火')
+    pg.wait_for_function("window.__dron.warn!==null", timeout=30000); q0 = J(pg, "return J.qT")
+    R.check(q0 >= 3 and 'warn' in pg.get_attribute('#danger', 'class') and J(pg, "return J.warn.gun===J.guns[a]", gi), '3 秒後最近的砲預警：畫面紅光（qT=%.1f）' % q0)
+    t0 = J(pg, "return J.playT"); pg.wait_for_function("window.__dron.shells.length>0", timeout=30000, polling=20); t1 = J(pg, "return J.playT")
+    R.check(0.8 < t1 - t0 < 1.5, '預警約 1 秒後開火（%.2f 秒）' % (t1 - t0))
+    f1 = J(pg, "return J.aaLast"); J(pg, "J.setHP(100);J.setQT(5)")
+    pg.wait_for_function("f=>window.__dron.aaLast>f", arg=f1, timeout=60000, polling=20); f2 = J(pg, "return J.aaLast")
+    R.check(5.8 < f2 - f1 < 6.6, '兩發相隔約 6 秒（%.2f）' % (f2 - f1))
+    J(pg, "window.__noAA=true"); pg.wait_for_timeout(2500)
+    FORCE = "J.setHP(a[1]);const r=Math.random;Math.random=()=>a[0];J.fireGun(J.guns[%d]);Math.random=r" % gi
+    J(pg, FORCE, [0.0, 100]); pg.wait_for_function("window.__dron.shells.length===0", timeout=15000)
+    R.check(J(pg, "return J.hp") == 90 and pg.inner_text('#hpN') == '90', '被打中：血 −10')
+    R.check(not (pg.get_attribute('#fb', 'class') or '').count('show'), '被打中不顯示原因文字')
+    J(pg, FORCE, [0.99, 90]); pg.wait_for_function("window.__dron.shells.length===0", timeout=15000)
+    R.check(J(pg, "return J.hp") == 90, '沒打中：不扣血')
+    # 機率與「不動」
+    for st, want in ((3.0, 0.6), (1.9, 0.2), (0.0, 0.2)):
+        rate = J(pg, "J.setStill(a);let h=0,N=1500;for(let i=0;i<N;i++){J.fireGun(J.guns[0]);h+=J.shells[J.shells.length-1].hit?1:0;const b=J.shells.pop();b.m.parent.remove(b.m)}return h/N", st)
+        R.check(abs(rate - want) < 0.045, '停了 %.1f 秒：命中率 %.2f（設定 %.1f）' % (st, rate, want))
+    J(pg, "const D=J.D;D.vf=D.vs=D.vy=0"); s0 = J(pg, "J.setStill(0);return J.playT"); pg.wait_for_function("window.__dron.playT>%f" % (s0 + 2.3), timeout=30000)
+    R.check(J(pg, "return J.stillT") >= 2, '停住超過 2 秒：算不動')
+    J(pg, "J.D.y=30"); hold(pg, 'ArrowUp', 0.8); pg.keyboard.down('ArrowDown'); pg.wait_for_timeout(500)
+    R.check(J(pg, "return J.stillT") == 0, '移動中：不動時間歸零'); pg.keyboard.up('ArrowDown')
+    s0 = J(pg, "return J.playT"); pg.wait_for_function("window.__dron.playT>%f" % (s0 + 1.5), timeout=30000); y0 = J(pg, "return J.D.yaw"); hold(pg, 'ArrowLeft', 1.2)
+    R.check(J(pg, "return J.stillT") >= 2, '只原地轉向：仍算不動')
+    # 射程外、被岩壁擋住
+    far = J(pg, """for(let k=0;k<20000;k++){const x=(Math.random()-.5)*600,z=(Math.random()-.5)*600;if(J.wallDist(x,z)>12&&J.guns.every(g=>Math.hypot(g.x-x,g.z-z)>95)&&J.guns.some(g=>Math.hypot(g.x-x,g.z-z)<150&&!J.lineBlocked(g.x,g.z,x,z))){J.D.x=x;J.D.z=z;J.D.y=40;J.D.vf=J.D.vs=J.D.vy=0;return true}}return false""")
+    J(pg, "J.setQT(5);J.setAALast(-99);window.__noAA=false"); pg.wait_for_timeout(1500)
+    R.check(far and J(pg, "return J.warn===null&&J.shells.length===0"), '射程 90 公尺外：不開火')
+    J(pg, "window.__noAA=true")
+    blk = J(pg, """for(let n=0;n<40;n++){for(const g of J.guns)for(let k=0;k<400;k++){const a=Math.random()*6.283,r=20+Math.random()*68,x=g.x+Math.cos(a)*r,z=g.z+Math.sin(a)*r;
+      if(J.wallDist(x,z)>10&&J.lineBlocked(g.x,g.z,x,z)&&J.guns.every(o=>Math.hypot(o.x-x,o.z-z)>90||J.lineBlocked(o.x,o.z,x,z))){J.D.x=x;J.D.z=z;J.D.y=40;J.D.vf=J.D.vs=J.D.vy=0;return true}}J.buildArena()}return false""")
+    J(pg, "J.setQT(5);J.setAALast(-99);window.__noAA=false"); pg.wait_for_timeout(1500)
+    R.check(blk and J(pg, "return J.warn===null&&J.shells.length===0"), '躲在岩壁後面：不開火')
+    J(pg, "window.__noAA=true")
+    gi = J(pg, NEAR); pg.set_viewport_size({'width': 480, 'height': 900}); pg.wait_for_timeout(500)
+    J(pg, "J.setQT(5);J.setAALast(-99);window.__noAA=false"); pg.wait_for_timeout(1500)
+    R.check(pg.is_visible('#rotate') and J(pg, "return J.warn===null&&J.shells.length===0"), '手機直拿（顯示請橫放）：不開火')
+    pg.set_viewport_size({'width': 900, 'height': 480}); pg.wait_for_function("window.__dron.warn!==null", timeout=15000)
+    R.check(True, '轉回橫向：恢復開火')
+    J(pg, "window.__noAA=true"); R.check(not errs, '沒有網頁錯誤 %s' % errs)
+    b.close()
+    # 答題回饋停火、答對回血、血量歸零
+    b, pg, errs = page(p)
+    start(pg, 'shoot'); J(pg, "J.setHP(70)")
+    aim_at(pg, J(pg, "return J.curAns")); pg.wait_for_timeout(150); fire(pg)
+    R.check(J(pg, "return J.hp") == 80, '答對回血 +10（70→80）')
+    pg.wait_for_function("window.__dron.round===2&&window.__dron.state==='play'", timeout=15000)
+    gi = J(pg, NEAR); J(pg, "J.setQT(3.1);J.setAALast(-99);window.__noAA=false"); pg.wait_for_function("window.__dron.warn!==null", timeout=15000)
+    wrong = J(pg, "return J.targets.find(x=>!x.dead&&!J.target.a.includes(x.m)).m")
+    aim_at(pg, wrong); pg.wait_for_timeout(150)
+    J(pg, "const r=Math.random;Math.random=()=>0.99;J.fireGun(J.guns[0]);Math.random=r"); fire(pg)
+    R.check(J(pg, "return [J.state,J.warn,J.shells.length]") == ['fb', None, 0] and 'warn' not in (pg.get_attribute('#danger', 'class') or ''), '答題回饋：預警取消、飛行中的砲彈消失')
+    pg.wait_for_timeout(1200)
+    R.check(J(pg, "return [J.hp,J.shells.length]") == [60, 0], '回饋期間停火，只扣射錯的 20（80→60）')
+    J(pg, "window.__noAA=true"); pg.wait_for_function("window.__dron.state==='play'", timeout=15000)
+    J(pg, "J.setHP(10);const r=Math.random;Math.random=()=>0;J.fireGun(J.guns[0]);Math.random=r")
+    pg.wait_for_function("window.__dron.hp===0", timeout=15000)
+    R.check('血量歸零' in pg.inner_text('#fb') and pg.inner_text('#hpN') == '0', '血量歸零提示')
+    wait_state(pg, 'end', 15000)
+    R.check(pg.inner_text('#endT') == '任務失敗' and J(pg, "return [J.guns.length,J.shells.length]") == [0, 0], '被打到沒血：任務失敗')
+    pg.click('#again'); pg.wait_for_timeout(400)
+    R.check(J(pg, "return [J.hp,J.guns.length,J.shells.length]") == [100, 6, 0], '再玩一次：血量 100、6 座砲')
+    b.close()
+    # 飛過門不受影響
+    b, pg, errs = page(p, extra="window.__noAA=false;")
+    start(pg, 'shoot'); pg.click('#menuBtn'); start(pg, 'gate'); pg.wait_for_timeout(4000)
+    R.check(J(pg, "return [J.guns.length,J.shells.length,J.warn,J.lives]")[:3] == [0, 0, None], '飛過門：沒有高射炮')
+    R.check(not pg.is_visible('#radar') and not pg.is_visible('#hpW') and pg.is_visible('#lf') and pg.is_visible('#hdBox') and pg.evaluate("document.getElementById('spdBox').style.top") == '150px', '飛過門：沒有雷達與血條，畫面維持原狀')
     R.check(not errs, '沒有網頁錯誤 %s' % errs)
     b.close()
 
