@@ -17,7 +17,7 @@ HOOK = ("window.__dron={get state(){return state},get round(){return round},get 
         "get MBANK(){return MBANK},get MPOOL(){return MPOOL},get SETS(){return SETS},get GROUPS(){return GROUPS},get MWLIST(){return MWLIST},"
         "pickArena,buildArena,lineBlocked,groundH,wallDist,scopeLabel,get ring(){return hintRing},TOTAL,ARENA_N,HIT,TRAVEL,SPEEDS,GTURN,"
         "get hp(){return hp},setHP(v){hp=v},get guns(){return guns},get shells(){return shells},get warn(){return aaWarn},get stillT(){return stillT},setStill(v){stillT=v},"
-        "get aaLast(){return aaLast},setAALast(v){aaLast=v},get picks(){return radarPicks},fireGun,pickRadar,AA_RANGE,AA_N};\n" + MARK)
+        "get aaLast(){return aaLast},setAALast(v){aaLast=v},get picks(){return radarPicks},fireGun,pickRadar,AA_RANGE,AA_N,bgm,get actx(){return actx},say,endGame};\n" + MARK)
 PATCHED = SRC.replace(MARK, HOOK, 1)
 # Chrome 不讓 file:// 頁面用 fetch 讀 file:// 檔，所以測試版把題庫網址換成假網址再由測試端送出（遊戲其餘程式不動）
 assert PATCHED.count("await fetch(path, {cache:'no-cache'})") == 1
@@ -563,6 +563,55 @@ with sync_playwright() as p:
     R.check(J(pg, "return [J.guns.length,J.shells.length,J.warn,J.lives]")[:3] == [0, 0, None], '飛過門：沒有高射炮')
     R.check(not pg.is_visible('#radar') and not pg.is_visible('#hpW') and pg.is_visible('#lf') and pg.is_visible('#hdBox') and pg.evaluate("document.getElementById('spdBox').style.top") == '150px', '飛過門：沒有雷達與血條，畫面維持原狀')
     R.check(not errs, '沒有網頁錯誤 %s' % errs)
+    b.close()
+
+    # ───── 12) 背景音樂 ─────
+    b, pg, errs = page(p)
+    BG = "return {on:!!J.bgm.bus,st:J.bgm.style,bar:J.bgm.bar,played:J.bgm.played,next:J.bgm.next,vol:J.bgm.bus?J.bgm.bus.gain.value:null,ctx:J.actx?J.actx.state:null,t:J.actx?J.actx.currentTime:0}"
+    def vol_near(v, t=8000):
+        pg.wait_for_function("v=>window.__dron.bgm.bus&&Math.abs(window.__dron.bgm.bus.gain.value-v)<0.012", arg=v, timeout=t)
+        return True
+    R.check(pg.is_checked('#optMusic') and J(pg, BG)['on'] is False, '選單預設開音樂；在選單時不播')
+    start(pg, 'shoot'); a = J(pg, BG)
+    R.check(a['on'] and a['ctx'] == 'running' and a['st'] == 'A', '射擊玩法：開始就播配樂 A %s' % a)
+    J(pg, "const an=J.actx.createAnalyser();an.fftSize=2048;J.bgm.bus.connect(an);window.__an=an")
+    pk = 0
+    for k in range(15):
+        pg.wait_for_timeout(120)
+        pk = max(pk, pg.evaluate("()=>{const d=new Float32Array(2048);window.__an.getFloatTimeDomainData(d);return Math.max(...d.map(Math.abs))}"))
+    R.check(0.02 < pk < 0.5, '真的有聲音、音量在合理範圍（峰值 %.2f）' % pk)
+    a = J(pg, BG); pg.wait_for_timeout(5000); c = J(pg, BG)
+    R.check(c['bar'] > a['bar'] and c['next'] > c['t'] and abs((c['played'] - a['played']) - (c['t'] - a['t'])) < 2.5, '持續往下播，播放秒數和實際時間一致（%.1f / %.1f）' % (c['played'] - a['played'], c['t'] - a['t']))
+    J(pg, "J.bgm.played=110"); pg.wait_for_timeout(2500); R.check(J(pg, BG)['st'] == 'A', '還不到 2 分鐘：仍是 A')
+    J(pg, "J.bgm.played=119.5"); pg.wait_for_function("window.__dron.bgm.style==='B'", timeout=15000); c = J(pg, BG)
+    R.check(c['played'] < 6 and c['bar'] <= 3, '滿 2 分鐘：切到配樂 B，從頭播 %s' % c)
+    J(pg, "J.bgm.played=121"); pg.wait_for_function("window.__dron.bgm.style==='A'", timeout=15000)
+    R.check(True, '再滿 2 分鐘：換回 A')
+    J(pg, "J.bgm.played=121"); pg.wait_for_function("window.__dron.bgm.style==='B'", timeout=15000); pg.wait_for_timeout(4000)
+    kept = J(pg, BG)['played']; pg.click('#menuBtn'); a = J(pg, BG); pg.wait_for_timeout(2500); c = J(pg, BG)
+    R.check(not a['on'] and c['next'] == a['next'] and c['played'] == a['played'] >= kept, '回選單：音樂停止、不再排音符、計時暫停')
+    start(pg, 'gate'); c = J(pg, BG)
+    R.check(c['on'] and c['st'] == 'B' and c['played'] >= kept, '飛過門也有配樂；時間接著累計（%.1f → %.1f）' % (kept, c['played']))
+    pg.wait_for_timeout(3500); vol_near(0.2)
+    pg.click('#spk'); low = vol_near(0.05)
+    R.check(low, '念中文時音樂變小聲')
+    R.check(vol_near(0.2), '念完恢復音量（手機沒回報念完也會恢復）')
+    J(pg, "window.__u=[];const o=speechSynthesis.speak;speechSynthesis.speak=u=>{window.__u.push(u);o(u)}")
+    J(pg, "J.say('一二三四五六七八九十一二三四五六七八九十')"); vol_near(0.05); J(pg, "window.__u[0].onend()"); R.check(vol_near(0.2, 3000), '一回報念完就恢復音量')
+    pg.evaluate("()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'))}")
+    R.check(J(pg, BG)['on'] is False, '切到別的 App：音樂停止')
+    pg.evaluate("()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>false});document.dispatchEvent(new Event('visibilitychange'))}")
+    R.check(J(pg, BG)['on'] is True, '切回遊戲：音樂恢復')
+    J(pg, "J.endGame(false)"); R.check(J(pg, BG)['on'] is False and pg.is_visible('#end'), '遊戲結束：音樂停止')
+    pg.evaluate("()=>document.dispatchEvent(new Event('visibilitychange'))")
+    R.check(J(pg, BG)['on'] is False, '結算畫面切回來：不播')
+    pg.click('#again'); pg.wait_for_timeout(300); R.check(J(pg, BG)['on'] is True, '再玩一次：音樂又開始')
+    pg.click('#menuBtn'); pg.uncheck('#optMusic'); start(pg, 'shoot')
+    pg.evaluate("()=>document.dispatchEvent(new Event('visibilitychange'))")
+    R.check(J(pg, BG)['on'] is False, '取消勾選：不播音樂')
+    J(pg, "J.say('一二三')"); R.check(J(pg, BG)['on'] is False and not errs, '關音樂時念中文正常、沒有網頁錯誤 %s' % errs)
+    pg.click('#menuBtn'); pg.check('#optMusic'); pg.check('#optListen'); start(pg, 'shoot')
+    R.check(vol_near(0.05) and vol_near(0.2, 12000), '聽力模式：開局念題目時小聲，之後恢復')
     b.close()
 
 print('FAILS', R.fails); sys.exit(1 if R.fails else 0)
