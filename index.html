@@ -606,18 +606,21 @@ const sfx = {
     else tone(240, 110, 0.4, 'sawtooth', 0.05, 0.2);
   }
 };
-/* ---------- 配樂：兩段都用程式合成（不用音檔），每玩 2 分鐘換一段 ---------- */
-const BGM_BPM = {A:126, B:150}, BGM_SWITCH = 120, BGM_VOL = 0.2, BGM_DUCK = 0.25, BGM_AHEAD = 0.5;
+/* ---------- 配樂：兩段都用程式合成（不用音檔），大約每玩 1 分鐘換一段 ---------- */
+const BGM_BPM = {A:126, B:150}, BGM_SWITCH = 60, BGM_VOL = 0.2, BGM_DUCK = 0.25, BGM_AHEAD = 0.5;
 const bgm = {style:'A', bar:0, played:0, next:0, timer:0, bus:null, ducked:false};   // played＝目前這段已經播了幾秒（回選單不歸零）
 let bgmNoise = null;
-function bgmKit(a, out){
-  const comp = a.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .18;
-  const lift = a.createGain(); lift.gain.value = .6; comp.connect(lift); lift.connect(out);     // 壓縮之後再逐段加大聲
+function noiseSeeded(a){                                         // 固定種子的雜音（鼓聲用）
   if (!bgmNoise){
     bgmNoise = a.createBuffer(1, a.sampleRate, a.sampleRate); const d = bgmNoise.getChannelData(0);
     let seed = 7; for (let i = 0; i < d.length; i++){ seed = (seed*16807) % 2147483647; d[i] = seed/1073741823 - 1; }
   }
-  const nb = bgmNoise, ac = a;
+  return bgmNoise;
+}
+function bgmKit(a, out){
+  const comp = a.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .18;
+  const lift = a.createGain(); lift.gain.value = .6; comp.connect(lift); lift.connect(out);     // 壓縮之後再逐段加大聲
+  const nb = noiseSeeded(a), ac = a;
   const hz = n => 440*Math.pow(2, (n - 69)/12);                    // MIDI 音高
   const env = (t, a, v, dur) => { const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); g.connect(comp); return g; };
   function note(t, n, dur, v, type = 'sawtooth', cut = 2000, q = 1, a = .005, detune = 0){
@@ -666,7 +669,7 @@ function bgmTick(){                                             // 提前排好�
   const a = actx; if (!bgm.bus) return;
   if (bgm.next < a.currentTime) bgm.next = a.currentTime + .05;   // 卡住過久就從現在接著播，不補播
   while (bgm.next < a.currentTime + BGM_AHEAD){
-    if (bgm.played >= BGM_SWITCH){ bgm.style = bgm.style === 'A' ? 'B' : 'A'; bgm.played = 0; bgm.bar = 0; }
+    if (bgm.played >= BGM_SWITCH && bgm.bar % 8 === 0){ bgm.style = bgm.style === 'A' ? 'B' : 'A'; bgm.played = 0; bgm.bar = 0; }   // 滿 1 分鐘後等樂句（8 小節）結束才換
     const len = 240/BGM_BPM[bgm.style];
     bgm.kit(bgm.style, bgm.bar % 16, bgm.next);
     bgm.bar++; bgm.next += len; bgm.played += len;
@@ -688,8 +691,61 @@ function bgmDuck(on){                                           // 念中文時�
   bgm.ducked = on; if (bgm.bus) bgm.bus.gain.setTargetAtTime(BGM_VOL*(on ? BGM_DUCK : 1), actx.currentTime, .08);
 }
 document.addEventListener('visibilitychange', () => {          // 切到別的 App 或鎖手機時停掉
-  if (document.hidden) bgmStop(); else if (state === 'play' || state === 'fb') bgmStart();
+  if (document.hidden){ bgmStop(); jingleStop(); } else if (state === 'play' || state === 'fb') bgmStart();
 });
+/* ---------- 結束畫面配樂：勝利／戰敗各播一次 ---------- */
+const END_VOL = 0.25;
+const jingle = {bus:null, win:null, len:0, timer:0};
+function endJingle(a, out, win, t0){
+  const comp = a.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.attack.value = .004; comp.release.value = .2; comp.connect(out);
+  const nb = noiseSeeded(a);
+  const hz = n => 440*Math.pow(2, (n - 69)/12);
+  const env = (t, att, v, dur, hold) => { const g = a.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + att);
+    if (hold) g.gain.linearRampToValueAtTime(v*.7, t + dur*hold); g.gain.exponentialRampToValueAtTime(.0001, t + dur); g.connect(comp); return g; };
+  function note(t, n, dur, v, type = 'sawtooth', cut = 2400, att = .01, hold = 0, det = 0, slide = 0){
+    const o = a.createOscillator(), f = a.createBiquadFilter(); o.type = type; o.frequency.setValueAtTime(hz(n), t); o.detune.value = det;
+    if (slide) o.frequency.exponentialRampToValueAtTime(hz(n + slide), t + dur);
+    f.type = 'lowpass'; f.frequency.setValueAtTime(cut, t); f.frequency.exponentialRampToValueAtTime(Math.max(80, cut*.4), t + dur);
+    o.connect(f); f.connect(env(t, att, v, dur, hold)); o.start(t); o.stop(t + dur + .03);
+  }
+  function hiss(t, dur, v, type, f0, att = .002, q = 1){ const s = a.createBufferSource(), f = a.createBiquadFilter(); s.buffer = nb; s.loop = true;
+    f.type = type; f.Q.value = q; f.frequency.value = f0; s.connect(f); f.connect(env(t, att, v, dur)); s.start(t); s.stop(t + dur + .03); }
+  function kick(t, v = .9, dur = .3){ const o = a.createOscillator(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(38, t + dur*.5); o.connect(env(t, .002, v, dur)); o.start(t); o.stop(t + dur + .03); }
+  const snare = (t, v) => hiss(t, .14, v, 'bandpass', 1900);
+  const crash = (t, v, dur) => hiss(t, dur, v, 'highpass', 5200);
+  const brass = (t, ns, dur, v, hold = .65) => ns.forEach(n => { for (const det of [-7, 7]) note(t, n, dur, v, 'sawtooth', 3000, .015, hold, det); });
+  if (win){                                       // 勝利：小鼓滾奏 → 上行號角 → 大和弦＋閃亮琶音
+    for (let i = 0; i < 8; i++){ snare(t0 + i*.055, .3 + i*.09); kick(t0 + i*.055, .1 + i*.03, .1); }
+    let t = t0 + .46;
+    [[69,.17],[74,.17],[78,.17],[81,.5]].forEach(([n, l]) => { brass(t, [n, n - 12], l*1.15, .085); kick(t, .6); snare(t, .18); t += l; });
+    t += .08;
+    [[[58,65,70,74],.45],[[60,67,72,76],.45]].forEach(([c, l]) => { brass(t, c, l, .075); note(t, c[0] - 12, l, .28, 'triangle', 900, .01, .6); kick(t, .85); crash(t, .1, .4); t += l; });
+    brass(t, [62,69,74,78,81,86], 3.1, .06, .55); note(t, 38, 3.1, .32, 'triangle', 900, .01, .5); kick(t, 1, .6); crash(t, .22, 2.2);
+    for (let i = 1; i <= 6; i++) kick(t + i*.11, .28, .16);
+    [86,90,93,98,93,90,93,98,102].forEach((n, i) => note(t + .35 + i*.1, n, .5, .045, 'square', 6000));
+    return t + 3.2 - t0;
+  }
+  // 戰敗：重擊 → 往下掉的低音號角 → 越來越慢的心跳 → 低音消失
+  kick(t0, 1, .9); crash(t0, .12, 1.1); note(t0, 50, 1.4, .2, 'sawtooth', 500, .01, 0, 0, -24);
+  let t = t0 + .5;
+  [[[57,62,65,69],.8],[[55,62,65,68],.8],[[53,58,62,65],.9]].forEach(([c, l]) => { c.forEach(n => { for (const det of [-9, 9]) note(t, n, l*1.1, .06, 'sawtooth', 1100, .08, .6, det); }); note(t, c[0] - 24, l, .26, 'triangle', 500, .03, .6); kick(t, .45); t += l; });
+  [38,45,50,53].forEach(n => { for (const det of [-6, 6]) note(t, n, 3.2, .085, 'sawtooth', 750, .25, .45, det, n === 53 ? -1 : 0); });
+  note(t, 26, 3.2, .3, 'sine', 400, .1, .5);
+  [0, .24, .95, 1.22, 2.2, 2.52].forEach((s, i) => kick(t + s, i % 2 ? .3 : .55, .3));
+  return t + 3.3 - t0;
+}
+function jingleStart(win){
+  jingleStop(); if (!cfg.music || document.hidden) return;
+  try {
+    const a = ac(), bus = a.createGain(); bus.gain.value = END_VOL; bus.connect(a.destination);
+    jingle.bus = bus; jingle.win = win; jingle.len = endJingle(a, bus, win, a.currentTime + .08);
+    jingle.timer = setTimeout(jingleStop, (jingle.len + .6)*1000);
+  } catch (e) { jingle.bus = null; }
+}
+function jingleStop(){
+  clearTimeout(jingle.timer); const bus = jingle.bus; if (!bus) return; jingle.bus = null;
+  bus.gain.setTargetAtTime(0, actx.currentTime, .04); setTimeout(() => bus.disconnect(), 300);
+}
 function targetTex(m){
   const c = document.createElement('canvas'); c.width = c.height = 512;
   const g = c.getContext('2d');
@@ -1099,6 +1155,7 @@ function updateAA(dt, now){
 /* ---------- 無人機 ---------- */
 const D = {x:0, y:12, z:6, yaw:0, vf:0, vs:0, vy:0, pitch:0, roll:0};
 const L = {x:0,y:0}, R = {x:0,y:0};
+let turnT = 0, turnDir = 0;                       // 轉向按住多久、往哪邊（見 turnStep）
 const keys = new Set();
 addEventListener('keydown', e => {
   keys.add(e.code); if (/^Arrow|Space/.test(e.code)) e.preventDefault();
@@ -1286,17 +1343,17 @@ function checkGates(){
     } else g.prev = lp;
   }
 }
-function resetDrone(){ Object.assign(D, {x:0, y:12, z:6, yaw:0, vf:0, vs:0, vy:0, pitch:0, roll:0}); }
+function resetDrone(){ turnT = 0; turnDir = 0; Object.assign(D, {x:0, y:12, z:6, yaw:0, vf:0, vs:0, vy:0, pitch:0, roll:0}); }
 function startGame(){
   resetDrone(); clearGates(); clearTargets(); round = 0; score = 0; lives = 3; hp = HP_MAX; aaLast = -99; stillT = 0; correct = 0; playT = 0; prevTarget = null;
   $('fb').className = '';
-  bgmStart();
+  jingleStop(); bgmStart();
   if (cfg.mode === 'shoot') buildArena();
   try{HGPlays.start(cfg.mode);}catch(e){}
   nextRound();
 }
 function endGame(win){
-  state = 'end'; bgmStop(); clearGates(); clearTargets(); $('fb').className = '';
+  state = 'end'; bgmStop(); jingleStart(win); clearGates(); clearTargets(); $('fb').className = '';
   $('endT').textContent = win ? '任務完成！' : '任務失敗';
   $('endS').textContent = String(score);
   $('endC').textContent = `答對 ${correct} / ${TOTAL}　　${cfg.mode === 'shoot' ? scopeLabel() : cfg.set}`;
@@ -1311,17 +1368,26 @@ function headingText(){
   const names = ['N','NE','E','SE','S','SW','W','NW'];
   return `${names[Math.round(deg/45) % 8]} ${String(Math.round(deg) % 360).padStart(3,'0')}`;
 }
+// 轉向（弧度／秒）：剛按下用 TURN_MIN（方便微調瞄準），按住 TURN_RAMP 秒後到 TURN_MAX
+const TURN_MIN = 0.26, TURN_MAX = 1.4, TURN_RAMP = 0.6;
+function turnStep(yawIn, dt){                                  // 回傳這個畫面要轉多少弧度
+  const dir = Math.abs(yawIn) < 0.1 ? 0 : Math.sign(yawIn);   // 放開或換方向：重新從慢速開始
+  if (dir !== turnDir || !dir){ turnDir = dir; turnT = 0; }
+  const x = dir ? Math.min((turnT + dt/2)/TURN_RAMP, 1) : 0;
+  if (dir) turnT += dt;
+  return yawIn*(TURN_MIN + (TURN_MAX - TURN_MIN)*x*x)*dt;
+}
 let hudTick = 0;
 function update(dt, now){
   if (state === 'menu' || state === 'end'){
     D.yaw += dt*0.04; D.y = 14 + Math.sin(now/1500)*1.2; D.pitch = 0; D.roll = 0;
   } else {
     const useTilt = cfg.ctrl === 'tilt';
-    const yawIn = clamp(L.x + ka('ArrowRight','ArrowLeft') + ka('KeyE','KeyQ'));
+    const yawIn = clamp(L.x*Math.abs(L.x) + ka('ArrowRight','ArrowLeft') + ka('KeyE','KeyQ'));   // 搖桿輕推轉得更慢
     const altIn = clamp(L.y + ka('ArrowUp','ArrowDown'));
     const fwdIn = cfg.mode === 'gate' ? SPEEDS[cfg.speed]/16 : clamp((useTilt ? tilt.f : R.y) + ka('KeyW','KeyS'));
     const strIn = clamp((useTilt ? tilt.r : R.x) + ka('KeyD','KeyA'));
-    D.yaw -= yawIn*1.4*dt;
+    D.yaw -= turnStep(yawIn, dt);
     if (cfg.mode === 'gate') D.yaw = clamp(D.yaw, gHead - GTURN, gHead + GTURN);
     const k = 1 - Math.exp(-3.5*dt);
     const mv = FLY[cfg.mode];
@@ -1434,8 +1500,8 @@ $('go').onclick = async () => {
   startGame();
 };
 $('again').onclick = () => { $('end').hidden = true; applyCtrlUI(); startGame(); };
-$('toMenu').onclick = () => { $('end').hidden = true; state = 'menu'; $('menu').hidden = false; };
-$('menuBtn').onclick = () => { bgmStop(); clearGates(); clearTargets(); state = 'menu'; $('fb').className = ''; $('menu').hidden = false; };
+$('toMenu').onclick = () => { jingleStop(); $('end').hidden = true; state = 'menu'; $('menu').hidden = false; };
+$('menuBtn').onclick = () => { bgmStop(); jingleStop(); clearGates(); clearTargets(); state = 'menu'; $('fb').className = ''; $('menu').hidden = false; };
 $('spk').onclick = () => { if (target) say(cfg.mode === 'shoot' ? target.n : target.zh); };
 
 /* ---------- 分享成績（統一規則見 game-kit parts/share.js：結算畫面「再玩一次」之後、「回選單」之前；0 分不顯示）---------- */
