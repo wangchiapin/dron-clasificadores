@@ -151,6 +151,10 @@ select{font:inherit;font-size:15px;min-height:36px;color:#b6f5a4;background:#101
     </div>
     <h2>操作 / Control</h2>
     <div class="chips" id="ctrls"></div>
+    <div id="layoutOpts">
+      <h2>哪一手移動？ / ¿Con qué mano te mueves?</h2>
+      <div class="chips" id="layouts"></div>
+    </div>
     <div class="opts" id="tiltOpts" style="margin-top:6px"><label><input type="checkbox" id="optInvF">前後反過來</label><label><input type="checkbox" id="optInvR">左右反過來</label></div>
     <h2>選項 / Opciones</h2>
     <div class="opts"><label><input type="checkbox" id="optPy">顯示拼音 pinyin</label><label><input type="checkbox" id="optListen">聽力模式 escucha</label><label><input type="checkbox" id="optMusic" checked>背景音樂 música</label></div>
@@ -245,7 +249,7 @@ function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a
 const srnd = mulberry(20261027);
 const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
 
-const cfg = {speed:'mid', mode:'shoot', group:'all', set:'', ctrl:'stick', pinyin:false, listen:false, music:true, invF:false, invR:false};
+const cfg = {speed:'mid', mode:'shoot', group:'all', set:'', ctrl:'stick', layout:'drone', pinyin:false, listen:false, music:true, invF:false, invR:false};
 function itemPool(){ return MBANK.filter(it => cfg.group === 'all' || it.g === cfg.group); }
 function scopeLabel(){ return cfg.group === 'all' ? '全部量詞' : cfg.group; }
 
@@ -1209,8 +1213,14 @@ async function enableTilt(){
   setTimeout(() => { if (cfg.ctrl === 'tilt' && !tilt.got){ toast('沒偵測到傾斜感應，改用搖桿'); cfg.ctrl = 'stick'; applyCtrlUI(); } }, 2500);
   return true;
 }
+// 哪一手移動：drone（右手，預設）左＝升降・轉向、右＝前後・左右；game（左手）左右對調。傾斜模式一律照 drone
+const LAYOUT_KEY = 'dron.layout';
+try { if (localStorage.getItem(LAYOUT_KEY) === 'game') cfg.layout = 'game'; } catch (e) {}
+const swapped = () => cfg.ctrl === 'stick' && cfg.layout === 'game';
 function applyCtrlUI(){
   const t = cfg.ctrl === 'tilt';
+  $('ls').querySelector('.l').textContent = swapped() ? '前後 ・ 左右' : '升降 ・ 轉向';
+  $('rs').querySelector('.l').textContent = swapped() ? '轉向 ・ 升降' : '前後 ・ 左右';
   $('rs').style.display = t ? 'none' : 'block';
   $('calib').style.display = t ? 'flex' : 'none';
   if (!t){ tilt.f = tilt.r = 0; }
@@ -1422,10 +1432,11 @@ function update(dt, now){
     D.yaw += dt*0.04; D.y = 14 + Math.sin(now/1500)*1.2; D.pitch = 0; D.roll = 0;
   } else {
     const useTilt = cfg.ctrl === 'tilt';
-    const yawIn = clamp(L.x*Math.abs(L.x) + ka('ArrowRight','ArrowLeft') + ka('KeyE','KeyQ'));   // 搖桿輕推轉得更慢
-    const altIn = clamp(L.y + ka('ArrowUp','ArrowDown'));
-    const fwdIn = cfg.mode === 'gate' ? SPEEDS[cfg.speed]/16 : clamp((useTilt ? tilt.f : R.y) + ka('KeyW','KeyS'));
-    const strIn = clamp((useTilt ? tilt.r : R.x) + ka('KeyD','KeyA'));
+    const turnS = swapped() ? R : L, moveS = swapped() ? L : R;   // 管轉向・升降的搖桿、管前後・左右的搖桿
+    const yawIn = clamp(turnS.x*Math.abs(turnS.x) + ka('ArrowRight','ArrowLeft') + ka('KeyE','KeyQ'));   // 搖桿輕推轉得更慢
+    const altIn = clamp(turnS.y + ka('ArrowUp','ArrowDown'));
+    const fwdIn = cfg.mode === 'gate' ? SPEEDS[cfg.speed]/16 : clamp((useTilt ? tilt.f : moveS.y) + ka('KeyW','KeyS'));
+    const strIn = clamp((useTilt ? tilt.r : moveS.x) + ka('KeyD','KeyA'));
     D.yaw -= turnStep(yawIn, dt);
     if (cfg.mode === 'gate') D.yaw = clamp(D.yaw, gHead - GTURN, gHead + GTURN);
     const k = 1 - Math.exp(-3.5*dt);
@@ -1492,6 +1503,9 @@ function mkChip(box, v, zh, es, fn){
 const speedBox = $('speeds');
 [['slow','慢','Lento'],['mid','中','Normal'],['fast','快','Rápido']].forEach(([v,zh,es]) => mkChip(speedBox, v, zh, es, () => { cfg.speed = v; refreshMenu(); }));
 [['stick','搖桿','Joystick'],['tilt','傾斜','Inclinar']].forEach(([v,zh,es]) => mkChip(ctrlBox, v, zh, es, () => { cfg.ctrl = v; refreshMenu(); }));
+[['drone','右手','Derecha'],['game','左手','Izquierda']].forEach(([v,zh,es]) => mkChip($('layouts'), v, zh, es, () => {
+  cfg.layout = v; try { localStorage.setItem(LAYOUT_KEY, v); } catch (e) {} refreshMenu();
+}));
 [['shoot','射擊量詞','Tiro de clasificadores'],['gate','飛過門','Puertas de palabras']].forEach(([v,zh,es]) => mkChip(modeBox, v, zh, es, () => { cfg.mode = v; refreshMenu(); }));
 function buildDataMenu(){
   setBox.innerHTML = ''; grpBox.innerHTML = '';
@@ -1510,6 +1524,8 @@ function refreshMenu(){
   $('shootOpts').style.display = cfg.mode === 'shoot' ? 'block' : 'none';
   $('gateOpts').style.display = cfg.mode === 'gate' ? 'block' : 'none';
   $('tiltOpts').style.display = cfg.ctrl === 'tilt' ? 'flex' : 'none';
+  $('layouts').querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.v === cfg.layout));
+  $('layoutOpts').style.display = cfg.ctrl === 'stick' ? 'block' : 'none';
 }
 function applyModeUI(){
   const sh = cfg.mode === 'shoot';

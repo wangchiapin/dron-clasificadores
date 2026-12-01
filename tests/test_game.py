@@ -117,6 +117,41 @@ with sync_playwright() as p:
     R.check(not errs, '沒有網頁錯誤 %s' % errs)
     b.close()
 
+    # ───── 哪一手移動：右手／左手 ─────
+    labels = "()=>[...document.querySelectorAll('.joy .l')].map(e=>e.textContent)"
+    def push(pg, el, dx, dy):
+        """用滑鼠真的推搖桿，回傳 [轉了多少, 高度變化, 前進速度, 平移速度]"""
+        J(pg, "const D=J.D;D.x=0;D.z=0;D.y=40;D.yaw=0;D.vf=D.vs=D.vy=0")
+        box = pg.locator(el).bounding_box(); x, y = box['x'] + box['width']/2, box['y'] + box['height']/2
+        t0 = J(pg, "return J.playT"); pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move(x + dx*80, y + dy*80)
+        pg.wait_for_function("window.__dron.playT>%f" % (t0 + 0.8), timeout=30000)
+        out = J(pg, "const D=J.D;return [D.yaw,D.y-40,D.vf,D.vs]"); pg.mouse.up(); pg.wait_for_timeout(200)
+        return out
+    def only(out, i, sign):
+        lim = [0.05, 0.5, 0.5, 0.5]
+        return out[i]*sign > lim[i] and all(abs(v) < lim[k] for k, v in enumerate(out) if k != i)
+    b, pg, errs = page(p)
+    R.check(J(pg, "return J.cfg.layout") == 'drone' and pg.locator('#layouts .chip.on').get_attribute('data-v') == 'drone' and pg.is_visible('#layoutOpts'), '哪一手移動預設右手、選「搖桿」時看得到')
+    pg.click('#ctrls .chip[data-v="tilt"]'); R.check(not pg.is_visible('#layoutOpts'), '傾斜模式：「哪一手移動」隱藏')
+    pg.click('#ctrls .chip[data-v="stick"]'); R.check(pg.is_visible('#layoutOpts'), '切回搖桿：「哪一手移動」又出現')
+    R.check(pg.locator('#layouts .chip').all_inner_texts() == ['右手\nDerecha', '左手\nIzquierda'] and '哪一手移動' in pg.inner_text('#layoutOpts'), '選項文字：右手／左手')
+    for mode in ('shoot', 'gate'):
+        for lay, turn, move, text in (('drone', '#ls', '#rs', ['升降 ・ 轉向', '前後 ・ 左右']), ('game', '#rs', '#ls', ['前後 ・ 左右', '轉向 ・ 升降'])):
+            pg.evaluate("document.getElementById('menu').hidden=false")
+            pg.click(f'#layouts .chip[data-v="{lay}"]'); start(pg, mode)
+            tag = f'{mode}／{lay}'
+            R.check(pg.evaluate(labels) == text, f'{tag}：搖桿文字 {pg.evaluate(labels)}')
+            for el, dx, dy, i, sign, name in ((turn, 1, 0, 0, -1, '右轉'), (turn, 0, -1, 1, 1, '上升'), (move, 1, 0, 3, 1, '右移'), (move, 0, -1, 2, 1, '前進')):
+                if mode == 'gate' and name == '前進': continue   # 飛過門自動前進
+                o = push(pg, el, dx, dy)
+                if mode == 'gate': o[2] = 0
+                R.check(only(o, i, sign), f'{tag}：{el} {name} {[round(v, 2) for v in o]}')
+    R.check(pg.evaluate("localStorage.getItem('dron.layout')") == 'game', '選擇有記下來')
+    pg.reload(); pg.wait_for_timeout(2500)
+    R.check(J(pg, "return J.cfg.layout") == 'game' and pg.locator('#layouts .chip.on').get_attribute('data-v') == 'game', '重新整理後仍是左手')
+    R.check(not errs, '沒有網頁錯誤 %s' % errs)
+    b.close()
+
     # ───── 2) 題庫壞掉／缺檔 ─────
     FLAGS['status'] = {'words.csv': 404}
     b, pg, errs = page(p)
@@ -390,6 +425,10 @@ with sync_playwright() as p:
     R.check(J(pg, "return J.tilt.f") == 0, '按「校準」：目前姿勢當作中立')
     pg.evaluate(ev % (-30, 0)); pg.wait_for_timeout(1200)
     R.check(J(pg, "return J.D.vf") != 0, '傾斜真的讓無人機動起來')
+    J(pg, "J.cfg.layout='game';J.D.yaw=0")
+    box = pg.locator('#ls').bounding_box(); x, y = box['x'] + box['width']/2, box['y'] + box['height']/2
+    pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move(x + 80, y); pg.wait_for_function("window.__dron.D.yaw<-0.05", timeout=30000); pg.mouse.up()
+    R.check(pg.inner_text('#ls .l') == '升降 ・ 轉向', '傾斜模式不受「左手」影響：左搖桿仍管轉向')
     b.close()
     b, pg, errs = page(p, extra="window.DeviceOrientationEvent=function(){};")
     pg.click('#ctrls .chip[data-v="tilt"]'); pg.check('#optInvF'); pg.check('#optInvR'); start(pg, 'shoot')
