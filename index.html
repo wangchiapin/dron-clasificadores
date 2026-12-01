@@ -22,8 +22,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#10140f;color:#b6f5a4;
 .life{display:flex;gap:4px}.life i{width:10px;height:10px;border:1px solid #b6f5a4}.life i.on{background:#b6f5a4}
 #prompt{left:50%;top:16px;width:360px;margin-left:-180px;padding:8px 14px 9px;background:rgba(8,12,9,.7);border-color:rgba(182,245,164,.5);text-align:center;font-family:'Noto Sans TC',sans-serif}
 #prompt .top{display:flex;justify-content:space-between;font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:1px;color:#8fcf80}
-#pz{margin-top:3px;font-size:26px;font-weight:700;color:#f1fbec;letter-spacing:2px;line-height:1.25}
-#pp{font-family:'Share Tech Mono',monospace;font-size:13px;color:#8fcf80;min-height:0}
+#pz{margin-top:3px;display:flex;justify-content:center;align-items:flex-start;gap:5px;font-size:26px;font-weight:700;color:#f1fbec;line-height:1.2}
+.rb{display:flex;flex-direction:column;align-items:center}                      /* 題目：每個字上面放拼音 */
+.rt{height:18px;font-family:'Noto Sans','Noto Sans TC',sans-serif;font-size:14px;font-weight:400;line-height:18px;color:#8fcf80;white-space:nowrap}
+.rc{display:block;box-sizing:border-box;height:33px;line-height:30px;white-space:nowrap}
+.rb.blank .rc{min-width:34px;padding:0 3px;border-bottom:3px solid #f1fbec}
+.rb.filled .rc{color:#b6f5a4;border-color:#b6f5a4}
 #pe{margin-top:2px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px;color:#b6f5a4}
 button{font-family:inherit}
 .spk{pointer-events:auto;background:transparent;border:1px solid rgba(182,245,164,.6);color:#b6f5a4;border-radius:6px;width:44px;height:30px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
@@ -100,7 +104,6 @@ select{font:inherit;font-size:15px;min-height:36px;color:#b6f5a4;background:#101
   <div class="p" id="prompt">
     <div class="top"><span id="pm">MISSION 01 / 10</span><span id="pc">答對 0</span></div>
     <div id="pz">&nbsp;</div>
-    <div id="pp"></div>
     <div id="pe"><button type="button" class="spk" id="spk" aria-label="再聽一次"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="#b6f5a4" stroke-width="1.5" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z"/><path d="M11.5 5.5c1.2 1.4 1.2 3.6 0 5"/></svg></button><span id="ps"></span></div>
   </div>
 
@@ -137,7 +140,6 @@ select{font:inherit;font-size:15px;min-height:36px;color:#b6f5a4;background:#101
     <div id="shootOpts">
       <h2>量詞範圍 / Clasificadores</h2>
       <div class="chips" id="groups"></div>
-      <div class="opts" style="margin-top:6px"><label>只練這個量詞 <select id="mwSel" aria-label="只練這個量詞"></select></label></div>
       <div class="note">場上有 30 個不重複的量詞，有的在空中、有的在地面。雷達上閃爍的三個紅點裡，有一個是正確的量詞，飛過去射它。20 秒還沒射中，雷達只留正確的那一點，該題只得 50 分。<br>地面有聲調砲和捲舌音大喇叭，停住超過 2 秒比較容易被打中。血量 100：被打中 −10、射錯 −20、答對回 10。</div>
     </div>
     <div id="gateOpts">
@@ -180,7 +182,7 @@ select{font:inherit;font-size:15px;min-height:36px;color:#b6f5a4;background:#101
 import * as THREE from 'three';
 
 /* ---------- 題庫（從 data/*.csv 讀入，不寫在程式裡）---------- */
-let SETS = {}, MBANK = [], GROUPS = [], GES = {}, MPY = {}, MPOOL = [], MWLIST = [];
+let SETS = {}, MBANK = [], GROUPS = [], GES = {}, MPY = {}, MPOOL = [];
 let bankOK = false, bankErr = '';
 function parseCSV(text){
   if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
@@ -230,7 +232,6 @@ async function loadBank(){
     });
     for (const k of Object.keys(SETS)) if (SETS[k].w.length < 3){ warn.push(`主題「${k}」少於 3 個詞，已略過`); delete SETS[k]; }
     if (!MBANK.length || !Object.keys(SETS).length) throw new Error('題庫是空的');
-    MWLIST = []; MBANK.forEach(it => { if (!MWLIST.includes(it.a[0])) MWLIST.push(it.a[0]); });
     bankOK = true;
   } catch (e){ bankOK = false; bankErr = e.message; }
   return [...new Set(warn)];
@@ -244,9 +245,9 @@ function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a
 const srnd = mulberry(20261027);
 const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
 
-const cfg = {speed:'mid', mode:'shoot', group:'all', mw:'all', set:'', ctrl:'stick', pinyin:false, listen:false, music:true, invF:false, invR:false};
-function itemPool(){ return MBANK.filter(it => (cfg.group === 'all' || it.g === cfg.group) && (cfg.mw === 'all' || it.a.includes(cfg.mw))); }
-function scopeLabel(){ return cfg.mw !== 'all' ? `量詞「${cfg.mw}」` : (cfg.group === 'all' ? '全部量詞' : cfg.group); }
+const cfg = {speed:'mid', mode:'shoot', group:'all', set:'', ctrl:'stick', pinyin:false, listen:false, music:true, invF:false, invR:false};
+function itemPool(){ return MBANK.filter(it => cfg.group === 'all' || it.g === cfg.group); }
+function scopeLabel(){ return cfg.group === 'all' ? '全部量詞' : cfg.group; }
 
 /* ---------- 3D 場景 ---------- */
 const renderer = new THREE.WebGLRenderer({canvas:$('c'), antialias:true});
@@ -913,6 +914,7 @@ function resolveHit(t, ok){
     feedback(false, '射錯了', `你射的是「${t.m}」　　正確是 ${full}`);
     showRing();
   }
+  shootPrompt(true);
   explode(t.obj.position, ok); sfx.boom(ok);
   t.dead = true; t.vt = 0;          // 被射中的量詞：爆炸後縮小消失
   hudStats();
@@ -1254,18 +1256,55 @@ function hudStats(){
   $('pm').textContent = `MISSION ${String(Math.min(round,TOTAL)).padStart(2,'0')} / ${TOTAL}`;
   $('pc').textContent = `答對 ${correct}`;
 }
+/* 拼音切成一個字一段（題庫的拼音是整個詞連著寫）：非字首的音節不能用 a o e 開頭（那種要寫隔音符號 '），空格和 ' 一定是分界 */
+const PY_SYL = /^(?:(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?(?:iang|iong|uang|ueng|ang|eng|ing|ong|iao|ian|uai|uan|ai|ei|ao|ou|an|en|er|in|un|ia|ie|iu|ua|uo|ui|ue|a|o|e|i|u))$/;
+function splitPinyin(py, n){                                    // 回傳 n 段；切不出來回傳 null
+  const chunks = (py || '').split(/[\s'’]+/).filter(Boolean);
+  const bare = c => [...c].map(ch => ch.normalize('NFD')[0].toLowerCase()).join('');
+  const go = (k, i, left) => {                                  // 從第 k 塊的第 i 個字母起，切出 left 段
+    if (k === chunks.length) return left === 0 ? [] : null;
+    if (left === 0) return null;
+    const c = [...chunks[k].normalize('NFC')], b = bare(chunks[k].normalize('NFC'));
+    for (let j = Math.min(c.length, i + 6); j > i; j--){        // 先試長的音節
+      const syl = b.slice(i, j);
+      if (!PY_SYL.test(syl) || (i > 0 && /^[aoe]/.test(syl))) continue;
+      const rest = j === c.length ? go(k + 1, 0, left - 1) : go(k, j, left - 1);
+      if (rest) return [c.slice(i, j).join(''), ...rest];
+    }
+    return null;
+  };
+  return go(0, 0, n);
+}
+function wordParts(zh, py){                                     // [拼音, 字] 一字一組；切不出來就整個詞共用一段拼音
+  const chars = [...zh], syl = splitPinyin(py, chars.length);
+  return syl ? chars.map((c, i) => [syl[i], c]) : [[py, zh]];
+}
+// 「一」依後面量詞的聲調變調（照 GoodTeacher）：一、二、三聲前念 yì；四聲和「個」前念 yí
+function yiPinyin(m){ return m !== '個' && /[āáǎēéěīíǐōóǒūúǔǖǘǚ]/.test(MPY[m] || '') ? 'yì' : 'yí'; }
+function showRuby(parts){                                       // parts：[拼音, 字, 樣式]
+  $('pz').replaceChildren(...parts.map(([py, ch, cls]) => {
+    const box = document.createElement('span'); box.className = 'rb' + (cls ? ' ' + cls : '');
+    const t = document.createElement('span'); t.className = 'rt'; t.textContent = py || '';
+    const c = document.createElement('span'); c.className = 'rc'; c.textContent = ch;
+    box.append(t, c); return box;
+  }));
+}
+// 射擊題目：一＋量詞空格＋名詞。量詞的拼音一直顯示；filled＝作答後把正確的量詞填進空格
+function shootPrompt(filled){
+  const noun = cfg.listen ? [['', '？']] : wordParts(target.n, target.py);
+  showRuby([[yiPinyin(curAns), '一'], [MPY[curAns] || '', filled ? curAns : '', filled ? 'blank filled' : 'blank'], ...noun]);
+}
 function setPrompt(){
   if (cfg.mode === 'shoot'){
-    if (cfg.listen){ $('pz').textContent = '一＿？'; $('pp').textContent = ''; $('ps').textContent = '聽名詞，射出正確的量詞'; }
-    else { $('pz').textContent = `一＿${target.n}`; $('pp').textContent = cfg.pinyin ? target.py : ''; $('ps').textContent = target.es; }
+    shootPrompt(false);
+    $('ps').textContent = cfg.listen ? '聽名詞，射出正確的量詞' : target.es;
     $('spk').style.display = hasTTS ? 'inline-flex' : 'none';
     return;
   }
   if (cfg.listen){
-    $('pz').textContent = '聽，然後飛過正確的字'; $('pp').textContent = ''; $('ps').textContent = '';
+    $('pz').textContent = '聽，然後飛過正確的字'; $('ps').textContent = '';
   } else {
-    $('pz').textContent = `飛過「${target.zh}」`;
-    $('pp').textContent = cfg.pinyin ? target.py : '';
+    showRuby([['', '飛過「'], ...wordParts(target.zh, target.py), ['', '」']]);
     $('ps').textContent = target.es;
   }
   $('spk').style.display = hasTTS ? 'inline-flex' : 'none';
@@ -1445,7 +1484,7 @@ let toastT = 0;
 function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2400); }
 
 /* ---------- 選單 ---------- */
-const setBox = $('sets'), ctrlBox = $('ctrls'), modeBox = $('modes'), grpBox = $('groups'), mwSel = $('mwSel');
+const setBox = $('sets'), ctrlBox = $('ctrls'), modeBox = $('modes'), grpBox = $('groups');
 function mkChip(box, v, zh, es, fn){
   const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.v = v;
   b.innerHTML = `${zh}<small>${es || ''}</small>`; b.onclick = fn; box.appendChild(b);
@@ -1455,23 +1494,19 @@ const speedBox = $('speeds');
 [['stick','搖桿','Joystick'],['tilt','傾斜','Inclinar']].forEach(([v,zh,es]) => mkChip(ctrlBox, v, zh, es, () => { cfg.ctrl = v; refreshMenu(); }));
 [['shoot','射擊量詞','Tiro de clasificadores'],['gate','飛過門','Puertas de palabras']].forEach(([v,zh,es]) => mkChip(modeBox, v, zh, es, () => { cfg.mode = v; refreshMenu(); }));
 function buildDataMenu(){
-  setBox.innerHTML = ''; grpBox.innerHTML = ''; mwSel.innerHTML = '';
+  setBox.innerHTML = ''; grpBox.innerHTML = '';
   Object.keys(SETS).forEach(k => mkChip(setBox, k, k, SETS[k].es, () => { cfg.set = k; refreshMenu(); }));
   if (!SETS[cfg.set]) cfg.set = Object.keys(SETS)[0];
-  mkChip(grpBox, 'all', '全部', 'Todos', () => { cfg.group = 'all'; cfg.mw = 'all'; refreshMenu(); });
-  GROUPS.forEach(k => mkChip(grpBox, k, k, GES[k], () => { cfg.group = k; cfg.mw = 'all'; refreshMenu(); }));
-  mwSel.add(new Option('全部 / todos', 'all'));
-  MWLIST.forEach(m => mwSel.add(new Option(`${m}　${MPY[m] || ''}`, m)));
+  mkChip(grpBox, 'all', '全部', 'Todos', () => { cfg.group = 'all'; refreshMenu(); });
+  GROUPS.forEach(k => mkChip(grpBox, k, k, GES[k], () => { cfg.group = k; refreshMenu(); }));
   refreshMenu();
 }
-mwSel.onchange = () => { cfg.mw = mwSel.value; if (cfg.mw !== 'all') cfg.group = 'all'; refreshMenu(); };
 function refreshMenu(){
   setBox.querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.v === cfg.set));
   ctrlBox.querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.v === cfg.ctrl));
   speedBox.querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.v === cfg.speed));
   modeBox.querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.v === cfg.mode));
-  grpBox.querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.v === cfg.group && cfg.mw === 'all'));
-  mwSel.value = cfg.mw;
+  grpBox.querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.v === cfg.group));
   $('shootOpts').style.display = cfg.mode === 'shoot' ? 'block' : 'none';
   $('gateOpts').style.display = cfg.mode === 'gate' ? 'block' : 'none';
   $('tiltOpts').style.display = cfg.ctrl === 'tilt' ? 'flex' : 'none';
