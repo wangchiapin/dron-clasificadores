@@ -150,7 +150,7 @@ select{font:inherit;font-size:15px;min-height:36px;color:#b6f5a4;background:#101
 
 <div class="ov" id="menu">
   <div class="card">
-    <h1>量詞空戰</h1>
+    <h1 data-i="gameName">量詞空戰</h1>
     <div class="sub" data-i="sub" data-f="sub"></div>
       <h2 data-i="scopeH" data-f="slash"></h2>
       <div class="chips" id="groups"></div>
@@ -284,7 +284,7 @@ const T2S_TO   = '丢并乱并来个侦传倾内两别则刚动务胜区启单�
 const toSimp = str => String(str).replace(/[㐀-鿿]/g, c => { const i = T2S_FROM.indexOf(c); return i < 0 ? c : T2S_TO[i]; });
 const UI = {
   zh: {
-    sub: '用無人機練習量詞', scopeH: '量詞範圍', ctrlH: '操作', layoutH: '哪一手移動？', optsH: '選項', setH: '設定',
+    gameName: '量詞空戰', sub: '用無人機練習量詞', scopeH: '量詞範圍', ctrlH: '操作', layoutH: '哪一手移動？', optsH: '選項', setH: '設定',
     scopeNote: '場上有 30 個不重複的量詞，有的在空中、有的在地面。雷達上閃爍的三個紅點裡，有一個是正確的量詞，飛過去射它。20 秒還沒射中，雷達只留正確的那一點，該題只得 50 分。\n地面有聲調砲和捲舌音大喇叭，停住超過 2 秒比較容易被打中。血量 100：被打中 −10、射錯 −20、答對回 10。',
     keysNote: '電腦玩：W S 前後、A D 左右、↑ ↓ 升降、← → 轉向（或 Q E）。射擊：空白鍵或點滑鼠，R 換彈。手機：點「射擊」鈕。',
     all: '全部', scopeAll: '全部量詞', ctrlStick: '搖桿', ctrlTilt: '傾斜', right: '右手', left: '左手',
@@ -1568,6 +1568,7 @@ function changeSetting(key, value){
 let bankMsgFn = null;
 function setBankMsg(fn){ bankMsgFn = fn; $('bankNote').textContent = fn(); }
 function applyAll(){                                             // 把目前設定套用到整個畫面
+  document.title = tz('gameName') + ' ¡Dispara al clasificador!';
   document.documentElement.lang = settings.script === 'simp' ? 'zh-Hans' : 'zh-Hant';
   document.querySelectorAll('[data-i]').forEach(el => { if (!el.closest('#setBox')) fillEl(el); });
   document.querySelectorAll('[data-aria]').forEach(el => el.setAttribute('aria-label', tz(el.dataset.aria)));
@@ -1641,7 +1642,7 @@ let shareBusy = false, shareTimer = 0;
 $('shareBtn').onclick = async () => {
   if (shareBusy) return; shareBusy = true;
   try{
-    const r = await HGShare.send({ title: '量詞空戰 · ¡Dispara al clasificador!', text: shareMessage(), url: SHARE_URL });
+    const r = await HGShare.send({ title: tz('gameName') + ' · ¡Dispara al clasificador!', text: shareMessage(), url: SHARE_URL });
     if (r === 'copied' || r === 'failed'){ setShareLabel(r); clearTimeout(shareTimer); shareTimer = setTimeout(() => setShareLabel('share'), 2200); }
   } finally { shareBusy = false; }
 };

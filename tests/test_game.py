@@ -751,6 +751,7 @@ with sync_playwright() as p:
     allz = J(pg, "return Object.values(J.UI.zh).map(v=>typeof v==='function'?(()=>{try{return v(1,true,'x')}catch(e){return v(['a'])}})():v).map(J.S).join('')")
     R.check(not re.search(r'[選單設搖桿傾標題體語]', allz), '簡體畫面沒有殘留的繁體字：%s' % ''.join(sorted(set(re.findall(r'[選單設搖桿傾標題體語]', allz)))))
     R.check('选单' in allz and '射击' in allz and not any(w in allz for w in ('菜单', '设置', '屏幕', '软件', '视频')), '簡體用字是台灣用字（选单、不是菜单）')
+    R.check(pg.inner_text('h1') == '量词空战' and pg.title().startswith('量词空战'), '簡體：遊戲名稱（標題、分頁名）也是簡體：%s' % pg.inner_text('h1'))
     b.close()
     chk = shutil.which('node') and os.path.exists('/tmp/dd/node_modules/opencc-js')
     if chk:
