@@ -17,7 +17,7 @@ HOOK = ("window.__dron={get state(){return state},get round(){return round},get 
         "get MBANK(){return MBANK},get MPOOL(){return MPOOL},get GROUPS(){return GROUPS},"
         "pickArena,buildArena,lineBlocked,groundH,wallDist,scopeLabel,get ring(){return hintRing},TOTAL,ARENA_N,HIT,TRAVEL,"
         "get hp(){return hp},setHP(v){hp=v},get guns(){return guns},get shells(){return shells},get warn(){return aaWarn},get stillT(){return stillT},setStill(v){stillT=v},"
-        "get aaLast(){return aaLast},setAALast(v){aaLast=v},get picks(){return radarPicks},fireGun,pickRadar,AA_RANGE,AA_N,bgm,get actx(){return actx},say,endGame,bgmTick,bgmStart,jingle,endJingle,turnStep,stickL:L,get MPY(){return MPY},wordParts,setQ(i,m){target=MBANK[i];curAns=m;setPrompt()}};\n" + MARK)
+        "get aaLast(){return aaLast},setAALast(v){aaLast=v},get picks(){return radarPicks},fireGun,pickRadar,AA_RANGE,AA_N,bgm,get actx(){return actx},endGame,bgmTick,bgmStart,jingle,endJingle,turnStep,stickL:L,get MPY(){return MPY},wordParts,setQ(i,m){target=MBANK[i];curAns=m;setPrompt()}};\n" + MARK)
 PATCHED = SRC.replace(MARK, HOOK, 1)
 # Chrome 不讓 file:// 頁面用 fetch 讀 file:// 檔，所以測試版把題庫網址換成假網址再由測試端送出（遊戲其餘程式不動）
 assert PATCHED.count("await fetch(path, {cache:'no-cache'})") == 1
@@ -290,33 +290,14 @@ with sync_playwright() as p:
     pg.click('#toMenu'); R.check(pg.is_visible('#menu') and not pg.is_visible('#end'), '結算畫面「回選單」')
     b.close()
 
-    # ───── 6) 選項：拼音、聽力模式 ─────
+    # ───── 6) 選項：拼音（聽力模式已拿掉）─────
     b, pg, errs = page(p)
     pg.check('#optPy'); start(pg, 'shoot')
     c = prompt_cols(pg)
     R.check(J(pg, "return J.cfg.pinyin") is True and ''.join(x[0] for x in c[2:]) == J(pg, "return J.target.py").replace(' ', '') and c[1][0] != '', '勾「顯示拼音」：題目一樣是每個字上面有拼音 %s' % c)
     b.close()
     b, pg, errs = page(p)
-    pg.check('#optListen'); start(pg, 'shoot')
-    c = prompt_cols(pg)
-    R.check([x[1] for x in c] == ['一', '', '？'] and c[0][0] in ('yí', 'yì') and c[1][0] == J(pg, "return J.MPY[J.curAns]") and c[2][0] == '' and pg.inner_text('#ps') != J(pg, "return J.target.es"), '聽力模式：只有一和量詞拼音，名詞是「？」 %s' % c)
-    sp = pg.evaluate("window.__spoken.map(s=>s.text)")
-    R.check(J(pg, "return J.target.n") in sp, '聽力模式：念出名詞「%s」' % J(pg, "return J.target.n"))
-    sp0 = pg.evaluate("window.__spoken.length")
-    aim_at(pg, J(pg, "return J.curAns")); pg.wait_for_timeout(150); fire(pg)
-    sp2 = pg.evaluate("window.__spoken.map(s=>s.text)")
-    c = prompt_cols(pg)
-    R.check([x[1] for x in c] == ['一', J(pg, "return J.curAns"), '？'] and c[2][0] == '', '聽力模式作答後：填進量詞，名詞仍不顯示 %s' % c)
-    R.check(any(s.startswith('一') and J(pg, "return J.target.n") in s for s in sp2[sp0:]), '射完後念出完整答案：%s' % sp2[sp0:])
-    pg.click('#spk'); R.check(pg.evaluate("window.__spoken.at(-1).text") == J(pg, "return J.target.n"), '喇叭鈕：重念名詞')
-    R.check(all(abs(s['rate'] - 0.85) < 1e-6 and s['lang'] == 'zh-TW' for s in pg.evaluate("window.__spoken.filter(s=>s.text)")), '念的語言 zh-TW、速度 0.85')
-    b.close()
-    # 找不到中文語音／瀏覽器不能朗讀
-    b, pg, errs = page(p, extra="Object.defineProperty(window,'speechSynthesis',{get(){return {getVoices:()=>[],speak(){},cancel(){}}},configurable:true});")
-    R.check('找不到中文語音' in pg.inner_text('#voiceNote'), '沒有中文聲音：提示 ' + pg.inner_text('#voiceNote'))
-    b.close()
-    b, pg, errs = page(p, extra="Object.defineProperty(window,'speechSynthesis',{get(){return {getVoices:()=>[{lang:'zh-CN',name:'x'}],speak(){},cancel(){}}},configurable:true});")
-    R.check('口音可能不是台灣' in pg.inner_text('#voiceNote'), '只有大陸中文聲音：提示口音')
+    R.check(pg.locator('#optListen, #spk, #voiceNote').count() == 0 and '聽力' not in pg.inner_text('#menu') and J(pg, "return 'listen' in J.cfg") is False, '沒有聽力模式、喇叭、朗讀提示')
     b.close()
 
     # ───── 7) 傾斜操作 ─────
@@ -576,11 +557,6 @@ with sync_playwright() as p:
     start(pg, 'shoot'); c = J(pg, BG)
     R.check(c['on'] and c['st'] == 'B' and c['played'] >= kept, '再開一局：配樂接著放；時間接著累計（%.1f → %.1f）' % (kept, c['played']))
     pg.wait_for_timeout(3500); vol_near(0.2)
-    pg.click('#spk'); low = vol_near(0.05)
-    R.check(low, '念中文時音樂變小聲')
-    R.check(vol_near(0.2), '念完恢復音量（手機沒回報念完也會恢復）')
-    J(pg, "window.__u=[];const o=speechSynthesis.speak;speechSynthesis.speak=u=>{window.__u.push(u);o(u)}")
-    J(pg, "J.say('一二三四五六七八九十一二三四五六七八九十')"); vol_near(0.05); J(pg, "window.__u[0].onend()"); R.check(vol_near(0.2, 3000), '一回報念完就恢復音量')
     pg.evaluate("()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'))}")
     R.check(J(pg, BG)['on'] is False, '切到別的 App：音樂停止')
     pg.evaluate("()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>false});document.dispatchEvent(new Event('visibilitychange'))}")
@@ -625,9 +601,7 @@ with sync_playwright() as p:
     R.check(J(pg, BG)['on'] is False, '取消勾選：不播音樂')
     J(pg, "J.endGame(true)"); R.check(J(pg, "return J.jingle.bus===null") and pg.is_visible('#end'), '取消勾選：結束畫面也不播')
     pg.click('#again'); pg.wait_for_timeout(300)
-    J(pg, "J.say('一二三')"); R.check(J(pg, BG)['on'] is False and not errs, '關音樂時念中文正常、沒有網頁錯誤 %s' % errs)
-    pg.click('#menuBtn'); pg.check('#optMusic'); pg.check('#optListen'); start(pg, 'shoot')
-    R.check(vol_near(0.05) and vol_near(0.2, 12000), '聽力模式：開局念題目時小聲，之後恢復')
+    R.check(J(pg, BG)['on'] is False and not errs, '關音樂：沒有網頁錯誤 %s' % errs)
     b.close()
 
 # ───── 13) 題目拼音、作答後填字 ─────
@@ -660,6 +634,11 @@ with sync_playwright() as p:
     R.check(all(q['c'][1] == [q['py'], '', 'rb blank'] and chars(q['c'][2:]) == q['n'] for q in allq), '全部 %d 種題目：空格上面是該量詞拼音、字空著' % len(allq))
     R.check(all(q['above'] for q in allq), '拼音在字的正上方')
     R.check(all(q['inside'] and q['oneRow'] and q['bottom'] < 375 * 0.4 for q in allq), '窄螢幕 667×375：題目一行放得下、不超出框、不擋準星（框底最低 %d）' % max(q['bottom'] for q in allq))
+    es = J(pg, """const out=[];J.MBANK.forEach((it,i)=>it.a.forEach(m=>{J.setQ(i,m);
+        const pr=document.getElementById('prompt').getBoundingClientRect(),z=document.getElementById('pz').getBoundingClientRect(),s=document.getElementById('ps').getBoundingClientRect();
+        out.push({n:it.n,t:document.getElementById('ps').textContent===it.es,right:s.left>=z.right-1,mid:s.top<z.bottom&&s.bottom>z.top,inside:s.right<=pr.right&&s.left>=pr.left&&pr.left>=0&&pr.right<=innerWidth,bottom:pr.bottom})}));return out""")
+    R.check(all(q['t'] for q in es) and all(q['right'] and q['mid'] for q in es), '翻譯在題目右邊、跟題目同一行（%d 種題目）' % len(es))
+    R.check(all(q['inside'] and q['bottom'] < 375 * 0.4 for q in es), '加了翻譯後：框不超出螢幕 667×375、不擋準星（框底最低 %d）' % max(q['bottom'] for q in es))
     d = J(pg, "return Object.fromEntries(['夢','電影','新聞'].map(n=>[n,J.MBANK.find(i=>i.n===n).a]))")
     R.check(d == {'夢': ['個', '場'], '電影': ['部', '場'], '新聞': ['則', '條']}, '夢、電影、新聞的可接受量詞：%s' % d)
     R.check(J(pg, "return J.MPY['個']") == 'ge', '量詞「個」標 ge')
