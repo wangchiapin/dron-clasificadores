@@ -19,7 +19,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#10140f;color:#b6f5a4;
 .p b{font-weight:400;font-size:20px;color:#f1fbec}
 .row{display:flex;align-items:center;gap:8px}
 .dot{width:8px;height:8px;border-radius:50%;background:#ff6a4d}
-.life{display:flex;gap:4px}.life i{width:10px;height:10px;border:1px solid #b6f5a4}.life i.on{background:#b6f5a4}
 #prompt{left:50%;top:16px;width:360px;margin-left:-180px;padding:8px 14px 9px;background:rgba(8,12,9,.7);border-color:rgba(182,245,164,.5);text-align:center;font-family:'Noto Sans TC',sans-serif}
 #prompt .top{display:flex;justify-content:space-between;font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:1px;color:#8fcf80}
 #pz{margin-top:3px;display:flex;justify-content:center;align-items:flex-start;gap:5px;font-size:26px;font-weight:700;color:#f1fbec;line-height:1.2}
@@ -73,6 +72,15 @@ button{font-family:inherit}
 .go:disabled{opacity:.4;cursor:default}
 .go small{display:block;font-size:12px;font-weight:400;letter-spacing:1px}
 .note{font-size:12px;color:#8fcf80;margin-top:6px;line-height:1.5}
+#endCard{max-width:800px;display:grid;grid-template-columns:230px 1fr;gap:4px 20px;text-align:left}
+#endCard .endL{text-align:center;align-self:start}#endCard .cpr{grid-column:1/-1}
+#endCard .endR{min-width:0;max-height:calc(100dvh - 90px);overflow:auto}#endCard .endR h2{margin-top:0}
+#endCard .endL .btns{flex-direction:column}
+.qr{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid rgba(182,245,164,.2)}
+.qr .mk{flex:none;width:22px;text-align:center;font-size:18px;line-height:2.1;color:#b6f5a4}.qr.bad .mk{color:#ff8a6d}.qr.none .mk{color:#8fcf80}
+.qr .tx{min-width:0}.qr .ph{font-size:22px;color:#f1fbec;line-height:1.9}.qr .ph ruby{ruby-position:over}.qr .ph rt{font-size:10px;color:#b6f5a4}
+.qr .ph .ans{color:#b6f5a4;font-weight:700}.qr .es{font-size:13px;color:#8fcf80}.qr .nt{font-size:12px;color:#ffb3a0}
+@media (max-width:640px){#endCard{grid-template-columns:1fr}#endCard .endR{max-height:none}}
 #end .big{font-size:40px;font-family:'Share Tech Mono',monospace;color:#f1fbec;margin:4px 0}
 #end .btns{display:flex;gap:8px;margin-top:12px}
 #end .btns button{flex:1;min-height:48px;font-size:16px;cursor:pointer}
@@ -98,7 +106,7 @@ select{font:inherit;font-size:15px;min-height:36px;color:#b6f5a4;background:#101
 <div id="hud">
   <div class="p" style="left:22px;top:20px;padding:0;background:none;border:0">
     <div class="p row" style="position:static;letter-spacing:1px"><span class="dot"></span><span>REC ・ FPV-01</span><span id="tm" style="color:#e9f7e3">00:00</span></div>
-    <div class="p row" style="position:static;margin-top:6px;font-family:'Noto Sans TC',sans-serif"><span>得分</span><span id="sc" style="font-family:'Share Tech Mono',monospace;font-size:14px;color:#e9f7e3">0000</span><span class="life" id="lf" style="margin-left:4px"></span><span id="hpW"><span id="hpBar" aria-label="血量"><i></i></span><span id="hpN">100</span></span></div>
+    <div class="p row" style="position:static;margin-top:6px;font-family:'Noto Sans TC',sans-serif"><span>得分</span><span id="sc" style="font-family:'Share Tech Mono',monospace;font-size:14px;color:#e9f7e3">0000</span><span id="hpW"><span id="hpBar" aria-label="血量"><i></i></span><span id="hpN">100</span></span></div>
   </div>
 
   <div class="p" id="prompt">
@@ -135,20 +143,9 @@ select{font:inherit;font-size:15px;min-height:36px;color:#b6f5a4;background:#101
   <div class="card">
     <h1>量詞空戰</h1>
     <div class="sub">¡Dispara al clasificador!　用無人機練習量詞</div>
-    <h2>玩法 / Modo</h2>
-    <div class="chips" id="modes"></div>
-    <div id="shootOpts">
       <h2>量詞範圍 / Clasificadores</h2>
       <div class="chips" id="groups"></div>
       <div class="note">場上有 30 個不重複的量詞，有的在空中、有的在地面。雷達上閃爍的三個紅點裡，有一個是正確的量詞，飛過去射它。20 秒還沒射中，雷達只留正確的那一點，該題只得 50 分。<br>地面有聲調砲和捲舌音大喇叭，停住超過 2 秒比較容易被打中。血量 100：被打中 −10、射錯 −20、答對回 10。</div>
-    </div>
-    <div id="gateOpts">
-      <h2>主題 / Tema</h2>
-      <div class="chips" id="sets"></div>
-      <h2>飛行速度 / Velocidad</h2>
-      <div class="chips" id="speeds"></div>
-      <div class="note">無人機會自動往前飛，只能在左右各 60 度內轉彎、不能回頭。門有的連到地面、有的飄在空中，高低落差很大，要上下調整高度。飛過三個門還沒選，這題就錯過了（不扣命、不得分）。</div>
-    </div>
     <h2>操作 / Control</h2>
     <div class="chips" id="ctrls"></div>
     <div id="layoutOpts">
@@ -167,14 +164,20 @@ select{font:inherit;font-size:15px;min-height:36px;color:#b6f5a4;background:#101
 </div>
 
 <div class="ov" id="end" hidden>
-  <div class="card" style="text-align:center">
-    <h1 id="endT">任務結束</h1>
-    <div class="big" id="endS">0</div>
-    <div class="sub" id="endC"></div>
-    <div class="btns">
-      <button type="button" class="chip on" id="again">再玩一次<small>Jugar de nuevo</small></button>
-      <button type="button" class="chip" id="shareBtn" hidden>分享成績<small>Compartir resultado</small></button>
-      <button type="button" class="chip" id="toMenu">回選單<small>Menú</small></button>
+  <div class="card" id="endCard">
+    <div class="endL">
+      <h1 id="endT">任務結束</h1>
+      <div class="big" id="endS">0</div>
+      <div class="sub" id="endC"></div>
+      <div class="btns">
+        <button type="button" class="chip on" id="again">再玩一次<small>Jugar de nuevo</small></button>
+        <button type="button" class="chip" id="shareBtn" hidden>分享成績<small>Compartir resultado</small></button>
+        <button type="button" class="chip" id="toMenu">回選單<small>Menú</small></button>
+      </div>
+    </div>
+    <div class="endR">
+      <h2>這一局的題目 / Las preguntas</h2>
+      <div id="endList"></div>
     </div>
     <div class="cpr">© 2026 @cadadiaunosminutos_ben_chino ｜ 保留所有權利 / Todos los derechos reservados</div>
   </div>
@@ -186,7 +189,7 @@ select{font:inherit;font-size:15px;min-height:36px;color:#b6f5a4;background:#101
 import * as THREE from 'three';
 
 /* ---------- 題庫（從 data/*.csv 讀入，不寫在程式裡）---------- */
-let SETS = {}, MBANK = [], GROUPS = [], GES = {}, MPY = {}, MPOOL = [];
+let MBANK = [], GROUPS = [], GES = {}, MPY = {}, MPOOL = [];
 let bankOK = false, bankErr = '';
 function parseCSV(text){
   if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
@@ -215,7 +218,7 @@ async function loadCSV(path){
 async function loadBank(){
   const warn = [], t = v => (v || '').trim();
   try {
-    const [cl, mw, wd] = await Promise.all([loadCSV('data/classifiers.csv'), loadCSV('data/measure-words.csv'), loadCSV('data/words.csv')]);
+    const [cl, mw] = await Promise.all([loadCSV('data/classifiers.csv'), loadCSV('data/measure-words.csv')]);
     MPY = {}; MPOOL = [];
     mw.slice(1).forEach(r => { const m = t(r[0]); if (!m) return; MPY[m] = t(r[1]); if (t(r[2]) === '是') MPOOL.push(m); });
     MBANK = []; GROUPS = []; GES = {};
@@ -228,20 +231,13 @@ async function loadBank(){
       if (!GROUPS.includes(g)){ GROUPS.push(g); GES[g] = ges; }
       MBANK.push({g, n, py, es, a:aa, x:xx});
     });
-    SETS = {};
-    wd.slice(1).forEach((r, i) => {
-      const [k, kes, zh, py, es] = r.map(t);
-      if (!k || !zh){ warn.push(`詞庫第 ${i+1} 筆缺資料，已略過`); return; }
-      (SETS[k] = SETS[k] || {es:kes, w:[]}).w.push({zh, py, es});
-    });
-    for (const k of Object.keys(SETS)) if (SETS[k].w.length < 3){ warn.push(`主題「${k}」少於 3 個詞，已略過`); delete SETS[k]; }
-    if (!MBANK.length || !Object.keys(SETS).length) throw new Error('題庫是空的');
+    if (!MBANK.length) throw new Error('題庫是空的');
     bankOK = true;
   } catch (e){ bankOK = false; bankErr = e.message; }
   return [...new Set(warn)];
 }
 
-const TOTAL = 10, GW = 10, GH = 7;
+const TOTAL = 10;
 const $ = id => document.getElementById(id);
 const UP = new THREE.Vector3(0,1,0);
 const clamp = (v,a=-1,b=1) => Math.max(a, Math.min(b, v));
@@ -249,7 +245,7 @@ function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a
 const srnd = mulberry(20261027);
 const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
 
-const cfg = {speed:'mid', mode:'shoot', group:'all', set:'', ctrl:'stick', layout:'drone', pinyin:false, listen:false, music:true, invF:false, invR:false};
+const cfg = {group:'all', ctrl:'stick', layout:'drone', pinyin:false, listen:false, music:true, invF:false, invR:false};
 function itemPool(){ return MBANK.filter(it => cfg.group === 'all' || it.g === cfg.group); }
 function scopeLabel(){ return cfg.group === 'all' ? '全部量詞' : cfg.group; }
 
@@ -325,7 +321,6 @@ function groundH(x,z){
   const hill = sstep(0.54, 0.8, hn) * 22 * calm * sstep(14, 60, rd);
   return hill - rv*3.4;
 }
-const isWater = (x,z) => groundH(x,z) < WATER_Y - 0.05;
 
 const SNAP = 120, TG = 240, TW = 1800;
 const tgeo = new THREE.PlaneGeometry(TW, TW, TG, TG); tgeo.rotateX(-Math.PI/2);
@@ -487,7 +482,7 @@ function rebuildScenery(cx, cz, wallsOn){
 }
 let sceneKey = '';
 function followWorld(){
-  const cx = Math.round(D.x/SNAP)*SNAP, cz = Math.round(D.z/SNAP)*SNAP, wo = cfg.mode === 'shoot';
+  const cx = Math.round(D.x/SNAP)*SNAP, cz = Math.round(D.z/SNAP)*SNAP, wo = true;
   const key = cx + ',' + cz + ',' + wo;
   if (key !== sceneKey){
     const moved = sceneKey.split(',').slice(0,2).join() !== cx + ',' + cz;
@@ -499,55 +494,9 @@ function followWorld(){
   peaks.position.set(D.x, 0, D.z);
 }
 
-/* ---------- 飛行門 ---------- */
+/* ---------- 共用 ---------- */
 const FAM = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
-function wordTex(w){
-  const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
-  const g = c.getContext('2d'); g.textAlign = 'center'; g.textBaseline = 'middle';
-  let size = 300; g.font = `700 ${size}px ${FAM}`;
-  const m = g.measureText(w.zh).width; if (m > 900) size = Math.floor(size*900/m);
-  g.font = `700 ${size}px ${FAM}`;
-  const cy = cfg.pinyin ? 205 : 256;
-  g.lineWidth = 16; g.lineJoin = 'round'; g.strokeStyle = 'rgba(8,14,18,.9)'; g.strokeText(w.zh,512,cy);
-  g.fillStyle = '#f3fbff'; g.fillText(w.zh,512,cy);
-  if (cfg.pinyin){
-    g.font = `700 84px ${FAM}`; g.lineWidth = 9; g.strokeText(w.py,512,438); g.fillStyle = '#bfeeff'; g.fillText(w.py,512,438);
-  }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
-}
-const frameMat = new THREE.MeshStandardMaterial({color:0xcfd6d4, metalness:0.5, roughness:0.45});
-const glowMat = new THREE.MeshBasicMaterial({color:0xa8e8ff});
 const poleMat = new THREE.MeshStandardMaterial({color:0x2a3033, roughness:0.8});
-function makeGate(w, hgt, air){
-  const g = new THREE.Group();
-  const box = (mat,sx,sy,sz,x,y) => { const m = new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz), mat); m.position.set(x,y,0); g.add(m); };
-  box(frameMat, GW+1.2, 0.6, 0.6, 0, GH/2+0.3);
-  box(frameMat, GW+1.2, 0.6, 0.6, 0, -GH/2-0.3);
-  box(frameMat, 0.6, GH, 0.6, -GW/2-0.3, 0);
-  box(frameMat, 0.6, GH, 0.6, GW/2+0.3, 0);
-  box(glowMat, GW, 0.14, 0.14, 0, GH/2-0.07);
-  box(glowMat, GW, 0.14, 0.14, 0, -GH/2+0.07);
-  box(glowMat, 0.14, GH, 0.14, -GW/2+0.07, 0);
-  box(glowMat, 0.14, GH, 0.14, GW/2-0.07, 0);
-  const ph = Math.max(hgt - GH/2 - 0.6, 0.5);
-  for (const sx of (air ? [] : [-1,1])){
-    const p = new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.28,ph,6), poleMat);
-    p.position.set(sx*(GW/2+0.3), -GH/2-0.6-ph/2, 0); g.add(p);
-  }
-  const fill = new THREE.Mesh(new THREE.PlaneGeometry(GW,GH), new THREE.MeshBasicMaterial({color:0x9fdcff, transparent:true, opacity:0.08, depthWrite:false, side:THREE.DoubleSide}));
-  g.add(fill);
-  const txt = new THREE.Mesh(new THREE.PlaneGeometry(9,4.5), new THREE.MeshBasicMaterial({map:wordTex(w), transparent:true, depthWrite:false, side:THREE.DoubleSide}));
-  txt.position.z = 0.02; g.add(txt);
-  return g;
-}
-let gates = [];
-function clearGates(){
-  for (const g of gates){
-    scene.remove(g.obj);
-    g.obj.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); });
-  }
-  gates = [];
-}
 
 /* ---------- 射擊量詞 ---------- */
 const MAG = 6;
@@ -857,7 +806,7 @@ function updateAmmo(){
   $('ammo').textContent = reloadAt ? 'RELOAD…' : '●'.repeat(ammo) + '○'.repeat(MAG - ammo);
 }
 function startReload(){
-  if (cfg.mode !== 'shoot' || state !== 'play' || reloadAt || ammo >= MAG) return;
+  if (state !== 'play' || reloadAt || ammo >= MAG) return;
   ammo = 0; reloadAt = performance.now() + 1400; updateAmmo(); sfx.reloadStart();
 }
 // 特效：球形閃光、擴散圈、飛散火花。s0→s1 是大小變化，op 是起始透明度，dur 是秒數
@@ -879,7 +828,7 @@ function explode(pos, ok){
   }
 }
 function shoot(){
-  if (cfg.mode !== 'shoot' || state !== 'play') return;
+  if (state !== 'play') return;
   if (reloadAt){ sfx.empty(); return; }
   if (ammo <= 0){ startReload(); return; }
   ammo--; if (ammo <= 0){ reloadAt = performance.now() + 1400; setTimeout(sfx.reloadStart, 220); }
@@ -908,6 +857,7 @@ function judgeShot(t){
   return ok;
 }
 function resolveHit(t, ok){
+  const rec = results[results.length-1]; if (rec){ rec.st = ok ? 'ok' : 'bad'; rec.shot = t.m; rec.hint = hintUsed; }
   const full = target.a.map(m => `一${m}${target.n}`).join('／');
   if (ok){
     const pts = hintUsed ? 50 : 100;
@@ -925,9 +875,10 @@ function resolveHit(t, ok){
   if (cfg.listen) say(`一${curAns}${target.n}`);
 }
 function startShootRound(){
-  clearGates(); clearRing();
+  clearRing();
   const q = qs[(round-1) % qs.length];
   target = q.it; curAns = q.ans;
+  results.push({it:q.it, ans:q.ans, st:'none', shot:'', hint:false});   // 結算畫面要列出每一題
   if (!targets.some(x => x.m === curAns && !x.dead)) respawnTarget(curAns);
   ammo = MAG; reloadAt = 0; updateAmmo();
   qT = 0; hintUsed = false; pickRadar();
@@ -937,7 +888,7 @@ function startShootRound(){
 function updateShoot(dt, now){
   if (reloadAt && now >= reloadAt && state === 'play'){ ammo = MAG; reloadAt = 0; updateAmmo(); sfx.reloadDone(); }
   for (const t of targets) t.obj.lookAt(camera.position);
-  if (cfg.mode === 'shoot' && state === 'play'){
+  if (state === 'play'){
     qT += dt;
     if (!hintUsed && qT >= HINT_AFTER){ hintUsed = true; showRing(); beep(660, 0.14, 'sine', 0.06); }
   }
@@ -987,7 +938,6 @@ function pickRadar(){
   $('rdDots').innerHTML = radarPicks.map(() => '<g><circle r="6.5" fill="#ff6a4d" opacity=".3"/><circle r="3.4" fill="#ff6a4d"/><text x="6" y="3" font-size="8" fill="#fff"></text></g>').join('');
 }
 function updateRadar(){
-  if (cfg.mode !== 'shoot') return;
   const fx = -Math.sin(D.yaw), fz = -Math.cos(D.yaw), rx = Math.cos(D.yaw), rz = -Math.sin(D.yaw);
   $('rdN').setAttribute('x', (Math.sin(D.yaw)*43).toFixed(1)); $('rdN').setAttribute('y', (-Math.cos(D.yaw)*43 + 4).toFixed(1));
   const dots = $('rdDots').children; $('rdDots').classList.toggle('hint', hintUsed);
@@ -1130,7 +1080,6 @@ function hurt(now){
   if (hp <= 0){ state = 'fb'; fbLose = true; fbUntil = now + 1800; stopWarn(); clearShells(); feedback(false, '血量歸零'); }
 }
 function updateAA(dt, now){
-  if (cfg.mode !== 'shoot') return;
   if (state === 'play' || state === 'fb') stillT = Math.hypot(D.vf, D.vs, D.vy) < STILL_V ? stillT + dt : 0;
   for (const g of guns){
     g.obj.rotation.y = Math.atan2(D.x - g.x, D.z - g.z);       // 砲口跟著無人機轉
@@ -1249,16 +1198,13 @@ function refreshVoiceNote(){
 }
 
 /* ---------- 遊戲流程 ---------- */
-let state = 'menu', round = 0, score = 0, lives = 3, correct = 0, target = null, prevTarget = null, fbUntil = 0, fbLose = false, playT = 0;
+let results = [];   // 這一局出現過的題目與作答結果
+let state = 'menu', round = 0, score = 0, correct = 0, target = null, fbUntil = 0, fbLose = false, playT = 0;
 const tmpV = new THREE.Vector3();
-const FLY = {shoot:{fwd:28, back:14, side:16, vert:12}, gate:{fwd:16, back:8, side:10, vert:8}};   // 速度上限（公尺／秒）
-const GTURN = 1.047, SPEEDS = {slow:10, mid:14, fast:20};   // 穿過門模式：左右各 60 度；自動前進速度（公尺／秒）
-let gHead = 0, gFar = 0; const gP0 = new THREE.Vector2();
+const FLY = {fwd:28, back:14, side:16, vert:12};   // 速度上限（公尺／秒）
 
-function lifeHTML(){                                    // 射擊玩法顯示血條，飛過門顯示 3 條命
-  const sh = cfg.mode === 'shoot';
-  let h = ''; for (let i=0;i<3;i++) h += `<i class="${i<lives?'on':''}"></i>`; $('lf').innerHTML = h;
-  $('lf').style.display = sh ? 'none' : ''; $('hpW').style.display = sh ? 'inline-flex' : 'none';
+function lifeHTML(){                                    // 血條
+  $('hpW').style.display = 'inline-flex';
   $('hpBar').firstChild.style.width = (100*hp/HP_MAX) + '%'; $('hpN').textContent = String(hp); $('hpW').classList.toggle('low', hp <= 30);
 }
 function hudStats(){
@@ -1305,108 +1251,57 @@ function shootPrompt(filled){
   showRuby([[yiPinyin(curAns), '一'], [MPY[curAns] || '', filled ? curAns : '', filled ? 'blank filled' : 'blank'], ...noun]);
 }
 function setPrompt(){
-  if (cfg.mode === 'shoot'){
-    shootPrompt(false);
-    $('ps').textContent = cfg.listen ? '聽名詞，射出正確的量詞' : target.es;
-    $('spk').style.display = hasTTS ? 'inline-flex' : 'none';
-    return;
-  }
-  if (cfg.listen){
-    $('pz').textContent = '聽，然後飛過正確的字'; $('ps').textContent = '';
-  } else {
-    showRuby([['', '飛過「'], ...wordParts(target.zh, target.py), ['', '」']]);
-    $('ps').textContent = target.es;
-  }
+  shootPrompt(false);
+  $('ps').textContent = cfg.listen ? '聽名詞，射出正確的量詞' : target.es;
   $('spk').style.display = hasTTS ? 'inline-flex' : 'none';
 }
 function nextRound(){
   round++;
   if (round > TOTAL){ endGame(true); return; }
-  if (cfg.mode === 'shoot'){ startShootRound(); return; }
-  const words = SETS[cfg.set].w;
-  let t; do { t = words[(Math.random()*words.length)|0]; } while (t === prevTarget && words.length > 1);
-  prevTarget = target = t;
-  const others = shuffle(words.filter(w => w !== t)).slice(0,2);
-  const list = shuffle([t, ...others]);
-  // 生出三個門：在機頭方向左右各 60 度內（300°～60°），遠一點，高低落差大；有的連到地面、有的飄在空中
-  clearGates();
-  gHead = D.yaw; gP0.set(D.x, D.z); gFar = 0;
-  const f = new THREE.Vector3(-Math.sin(D.yaw), 0, -Math.cos(D.yaw));
-  const rg = (lo, hi) => lo + Math.random()*(hi - lo);
-  const angs = shuffle([rg(-1.0,-0.4), rg(-0.3,0.3), rg(0.4,1.0)]);
-  const hts = shuffle([rg(6,12), rg(16,28), rg(32,48)]);
-  list.forEach((w,i) => {
-    const hgt = hts[i];
-    let air = hgt > 20 || Math.random() < 0.5;
-    const dir = f.clone().applyAxisAngle(UP, angs[i]);
-    let dist, gx, gz;
-    for (let k = 0; k < 14; k++){            // 立在地面的門不要站在河裡
-      dist = 130 + Math.random()*40; gx = D.x + dir.x*dist; gz = D.z + dir.z*dist;
-      if (air || !isWater(gx, gz)) break;
-      if (k === 13) air = true;
-    }
-    const gy = Math.min(Math.max(groundH(gx, gz), 0) + hgt, 64);   // 高度是離地高度，山丘上的門會跟著抬高
-    const obj = makeGate(w, hgt, air);
-    obj.position.set(gx, gy, gz);
-    obj.lookAt(D.x, gy, D.z); obj.updateMatrixWorld(true);
-    scene.add(obj); gates.push({obj, word:w, prev:null, air});
-    gFar = Math.max(gFar, dist*Math.cos(angs[i]));
-  });
-  state = 'play'; hudStats(); setPrompt();
-  if (cfg.listen) say(t.zh);
+  startShootRound();
 }
 function feedback(ok, msg, sub){
   const el = $('fb'); el.className = 'show ' + (ok ? 'good' : 'bad');
   el.innerHTML = msg + (sub ? `<small>${sub}</small>` : '');
 }
-function judge(g){
-  if (state !== 'play') return;
-  if (g.word === target){
-    score += 100; correct++; feedback(true, '答對了！ +100', `${target.zh}　${target.es}`);
-    fbLose = false;
-  } else {
-    lives--; feedback(false, '飛錯了', `那是「${g.word.zh}」${g.word.es}　　要找的是「${target.zh}」`);
-    fbLose = lives <= 0;
-  }
-  state = 'fb'; fbUntil = performance.now() + 1800; hudStats();
-}
-function checkMiss(){
-  // 飛過最遠的那個門還沒選：錯過答題機會（不扣命、不得分）
-  const fx = -Math.sin(gHead), fz = -Math.cos(gHead);
-  if ((D.x - gP0.x)*fx + (D.z - gP0.y)*fz < gFar + 18) return;
-  fbLose = false; state = 'fb'; fbUntil = performance.now() + 2400;
-  feedback(false, '喔喔！你錯過答題機會了！', `要找的是「${target.zh}」${target.es}`);
-  beep(220, 0.25, 'triangle', 0.05); hudStats();
-}
-function checkGates(){
-  tmpV.set(D.x, D.y, D.z);
-  for (const g of gates){
-    const lp = g.obj.worldToLocal(tmpV.clone());
-    if (g.prev){
-      if ((g.prev.z > 0) !== (lp.z > 0)){
-        const t = g.prev.z/(g.prev.z - lp.z);
-        const x = g.prev.x + (lp.x - g.prev.x)*t, y = g.prev.y + (lp.y - g.prev.y)*t;
-        if (Math.abs(x) < GW/2 - 0.2 && Math.abs(y) < GH/2 - 0.2){ judge(g); return; }
-      }
-      g.prev.copy(lp);
-    } else g.prev = lp;
-  }
-}
 function resetDrone(){ turnT = 0; turnDir = 0; Object.assign(D, {x:0, y:12, z:6, yaw:0, vf:0, vs:0, vy:0, pitch:0, roll:0}); }
 function startGame(){
-  resetDrone(); clearGates(); clearTargets(); round = 0; score = 0; lives = 3; hp = HP_MAX; aaLast = -99; stillT = 0; correct = 0; playT = 0; prevTarget = null;
+  resetDrone(); clearTargets(); results = []; round = 0; score = 0; hp = HP_MAX; aaLast = -99; stillT = 0; correct = 0; playT = 0;
   $('fb').className = '';
   jingleStop(); bgmStart();
-  if (cfg.mode === 'shoot') buildArena();
-  try{HGPlays.start(cfg.mode);}catch(e){}
+  buildArena();
+  try{HGPlays.start('shoot');}catch(e){}
   nextRound();
 }
+// 結算畫面：一題一行「一＋量詞＋名詞」（每字上有拼音）、西文意思、答對／射錯，還有也算對的量詞
+function renderEndList(){
+  const el = $('endList'); el.replaceChildren();
+  const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const ruby = (py, ch, cls) => { const r = mk('ruby', cls); r.append(ch); r.appendChild(mk('rt', null, py || '')); return r; };
+  for (const r of results){
+    const row = mk('div', 'qr ' + r.st), tx = mk('div', 'tx'), ph = mk('div', 'ph');
+    row.appendChild(mk('div', 'mk', r.st === 'ok' ? '✓' : r.st === 'bad' ? '✗' : '–'));
+    ph.append(ruby(yiPinyin(r.ans), '一'), ruby(MPY[r.ans], r.ans, 'ans'));
+    for (const [py, ch] of wordParts(r.it.n, r.it.py)) ph.appendChild(ruby(py, ch));
+    tx.appendChild(ph);
+    tx.appendChild(mk('div', 'es', r.it.es));
+    const more = r.it.a.filter(m => m !== r.ans);
+    const notes = [];
+    if (r.st === 'bad') notes.push(`你射的是「${r.shot}」`);
+    if (r.st === 'none') notes.push('沒有作答');
+    if (r.st === 'ok' && r.hint) notes.push('有用提示');
+    if (more.length) notes.push('也可以說：' + more.map(m => `一${m}${r.it.n}`).join('、'));
+    if (notes.length) tx.appendChild(mk('div', 'nt', notes.join('　')));
+    row.appendChild(tx); el.appendChild(row);
+  }
+}
 function endGame(win){
-  state = 'end'; bgmStop(); jingleStart(win); clearGates(); clearTargets(); $('fb').className = '';
+  state = 'end'; bgmStop(); jingleStart(win); clearTargets(); $('fb').className = '';
   $('endT').textContent = win ? '任務完成！' : '任務失敗';
   $('endS').textContent = String(score);
-  $('endC').textContent = `答對 ${correct} / ${TOTAL}　　${cfg.mode === 'shoot' ? scopeLabel() : cfg.set}`;
-  $('end').hidden = false;
+  $('endC').textContent = `答對 ${correct} / ${TOTAL}　　${scopeLabel()}`;
+  renderEndList();
+  $('end').hidden = false; $('endCard').scrollTop = 0; $('endList').parentNode.scrollTop = 0;
   $('shareBtn').hidden = !(score > 0); setShareLabel('share');   // 分享成績：0 分不顯示
   try{HGPlays.end({score});}catch(e){}
 }
@@ -1435,25 +1330,23 @@ function update(dt, now){
     const turnS = swapped() ? R : L, moveS = swapped() ? L : R;   // 管轉向・升降的搖桿、管前後・左右的搖桿
     const yawIn = clamp(turnS.x*Math.abs(turnS.x) + ka('ArrowRight','ArrowLeft') + ka('KeyE','KeyQ'));   // 搖桿輕推轉得更慢
     const altIn = clamp(turnS.y + ka('ArrowUp','ArrowDown'));
-    const fwdIn = cfg.mode === 'gate' ? SPEEDS[cfg.speed]/16 : clamp((useTilt ? tilt.f : moveS.y) + ka('KeyW','KeyS'));
+    const fwdIn = clamp((useTilt ? tilt.f : moveS.y) + ka('KeyW','KeyS'));
     const strIn = clamp((useTilt ? tilt.r : moveS.x) + ka('KeyD','KeyA'));
     D.yaw -= turnStep(yawIn, dt);
-    if (cfg.mode === 'gate') D.yaw = clamp(D.yaw, gHead - GTURN, gHead + GTURN);
     const k = 1 - Math.exp(-3.5*dt);
-    const mv = FLY[cfg.mode];
+    const mv = FLY;
     D.vf += (fwdIn*(fwdIn > 0 ? mv.fwd : mv.back) - D.vf)*k;
     D.vs += (strIn*mv.side - D.vs)*k;
     D.vy += (altIn*mv.vert - D.vy)*k;
     const fx = -Math.sin(D.yaw), fz = -Math.cos(D.yaw), rx = Math.cos(D.yaw), rz = -Math.sin(D.yaw);
     D.x += (fx*D.vf + rx*D.vs)*dt; D.z += (fz*D.vf + rz*D.vs)*dt; D.y += D.vy*dt;
-    if (cfg.mode === 'shoot') collideWalls(now);
+    collideWalls(now);
     const floorY = Math.max(groundH(D.x, D.z), 0) + 1.5;     // 不能穿進山丘
     if (D.y < floorY){ D.y = floorY; if (D.vy < 0) D.vy = 0; }
     if (D.y > 70){ D.y = 70; if (D.vy > 0) D.vy = 0; }
     D.pitch += ((-D.vf/mv.fwd*0.1) - D.pitch)*k; D.roll += ((-D.vs/mv.side*0.14) - D.roll)*k;
     playT += dt;
-    if (state === 'play' && cfg.mode === 'gate'){ checkGates(); if (state === 'play') checkMiss(); }
-    else if (state === 'fb' && now > fbUntil){
+    if (state === 'fb' && now > fbUntil){
       $('fb').className = '';
       if (fbLose) endGame(false); else nextRound();
     }
@@ -1470,7 +1363,7 @@ function update(dt, now){
     $('alt').textContent = `${Math.round(D.y)} m`;
     $('spd').textContent = `${Math.round(Math.hypot(D.vf, D.vs, D.vy)*3.6)} km/h`;
     $('hd').textContent = headingText();
-    if (cfg.mode === 'shoot' && state === 'play') $('pc').textContent = `答對 ${correct} ・ ${hintUsed ? '提示中' : Math.max(0, Math.ceil(HINT_AFTER - qT)) + ' s'}`;
+    if (state === 'play') $('pc').textContent = `答對 ${correct} ・ ${hintUsed ? '提示中' : Math.max(0, Math.ceil(HINT_AFTER - qT)) + ' s'}`;
     const s = Math.floor(playT); $('tm').textContent = `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
   }
 }
@@ -1495,45 +1388,34 @@ let toastT = 0;
 function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2400); }
 
 /* ---------- 選單 ---------- */
-const setBox = $('sets'), ctrlBox = $('ctrls'), modeBox = $('modes'), grpBox = $('groups');
+const ctrlBox = $('ctrls'), grpBox = $('groups');
 function mkChip(box, v, zh, es, fn){
   const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.v = v;
   b.innerHTML = `${zh}<small>${es || ''}</small>`; b.onclick = fn; box.appendChild(b);
 }
-const speedBox = $('speeds');
-[['slow','慢','Lento'],['mid','中','Normal'],['fast','快','Rápido']].forEach(([v,zh,es]) => mkChip(speedBox, v, zh, es, () => { cfg.speed = v; refreshMenu(); }));
 [['stick','搖桿','Joystick'],['tilt','傾斜','Inclinar']].forEach(([v,zh,es]) => mkChip(ctrlBox, v, zh, es, () => { cfg.ctrl = v; refreshMenu(); }));
 [['drone','右手','Derecha'],['game','左手','Izquierda']].forEach(([v,zh,es]) => mkChip($('layouts'), v, zh, es, () => {
   cfg.layout = v; try { localStorage.setItem(LAYOUT_KEY, v); } catch (e) {} refreshMenu();
 }));
-[['shoot','射擊量詞','Tiro de clasificadores'],['gate','飛過門','Puertas de palabras']].forEach(([v,zh,es]) => mkChip(modeBox, v, zh, es, () => { cfg.mode = v; refreshMenu(); }));
 function buildDataMenu(){
-  setBox.innerHTML = ''; grpBox.innerHTML = '';
-  Object.keys(SETS).forEach(k => mkChip(setBox, k, k, SETS[k].es, () => { cfg.set = k; refreshMenu(); }));
-  if (!SETS[cfg.set]) cfg.set = Object.keys(SETS)[0];
+  grpBox.innerHTML = '';
   mkChip(grpBox, 'all', '全部', 'Todos', () => { cfg.group = 'all'; refreshMenu(); });
   GROUPS.forEach(k => mkChip(grpBox, k, k, GES[k], () => { cfg.group = k; refreshMenu(); }));
   refreshMenu();
 }
 function refreshMenu(){
-  setBox.querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.v === cfg.set));
   ctrlBox.querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.v === cfg.ctrl));
-  speedBox.querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.v === cfg.speed));
-  modeBox.querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.v === cfg.mode));
   grpBox.querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.v === cfg.group));
-  $('shootOpts').style.display = cfg.mode === 'shoot' ? 'block' : 'none';
-  $('gateOpts').style.display = cfg.mode === 'gate' ? 'block' : 'none';
   $('tiltOpts').style.display = cfg.ctrl === 'tilt' ? 'flex' : 'none';
   $('layouts').querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.v === cfg.layout));
   $('layoutOpts').style.display = cfg.ctrl === 'stick' ? 'block' : 'none';
 }
 function applyModeUI(){
-  const sh = cfg.mode === 'shoot';
-  $('fire').style.display = sh ? 'flex' : 'none';
-  $('ammoP').style.display = sh ? 'block' : 'none';
-  $('radar').style.display = sh ? 'block' : 'none';
-  $('hdBox').style.display = sh ? 'none' : '';             // 射擊玩法：方向併進雷達的 N
-  $('spdBox').style.top = sh ? '62px' : '150px';
+  $('fire').style.display = 'flex';
+  $('ammoP').style.display = 'block';
+  $('radar').style.display = 'block';
+  $('hdBox').style.display = 'none';             // 方向併進雷達的 N
+  $('spdBox').style.top = '62px';
 }
 refreshMenu(); refreshVoiceNote();
 
@@ -1552,8 +1434,8 @@ $('go').onclick = async () => {
 };
 $('again').onclick = () => { $('end').hidden = true; applyCtrlUI(); startGame(); };
 $('toMenu').onclick = () => { jingleStop(); $('end').hidden = true; state = 'menu'; $('menu').hidden = false; };
-$('menuBtn').onclick = () => { bgmStop(); jingleStop(); clearGates(); clearTargets(); state = 'menu'; $('fb').className = ''; $('menu').hidden = false; };
-$('spk').onclick = () => { if (target) say(cfg.mode === 'shoot' ? target.n : target.zh); };
+$('menuBtn').onclick = () => { bgmStop(); jingleStop(); clearTargets(); state = 'menu'; $('fb').className = ''; $('menu').hidden = false; };
+$('spk').onclick = () => { if (target) say(target.n); };
 
 /* ---------- 分享成績（統一規則見 game-kit parts/share.js：結算畫面「再玩一次」之後、「回選單」之前；0 分不顯示）---------- */
 /* SHARE-BEGIN（HGShare：來自 game-kit parts/share.js） */

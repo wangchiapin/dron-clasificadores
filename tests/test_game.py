@@ -10,14 +10,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = open(os.path.join(HERE, '..', 'index.html'), encoding='utf-8').read()
 MARK = '/* ---------- 開始 ---------- */'
 assert SRC.count(MARK) == 1
-HOOK = ("window.__dron={get state(){return state},get round(){return round},get score(){return score},get lives(){return lives},"
+HOOK = ("window.__dron={get state(){return state},get round(){return round},get score(){return score},"
         "get correct(){return correct},get target(){return target},get curAns(){return curAns},get targets(){return targets},get qs(){return qs},"
         "get qT(){return qT},setQT(v){qT=v},get ammo(){return ammo},get reloadAt(){return reloadAt},get hintUsed(){return hintUsed},"
-        "get gates(){return gates},get playT(){return playT},get gHead(){return gHead},get gFar(){return gFar},D,cfg,tilt,"
-        "get MBANK(){return MBANK},get MPOOL(){return MPOOL},get SETS(){return SETS},get GROUPS(){return GROUPS},"
-        "pickArena,buildArena,lineBlocked,groundH,wallDist,scopeLabel,get ring(){return hintRing},TOTAL,ARENA_N,HIT,TRAVEL,SPEEDS,GTURN,"
+        "get playT(){return playT},D,cfg,tilt,get results(){return results},renderEndList,"
+        "get MBANK(){return MBANK},get MPOOL(){return MPOOL},get GROUPS(){return GROUPS},"
+        "pickArena,buildArena,lineBlocked,groundH,wallDist,scopeLabel,get ring(){return hintRing},TOTAL,ARENA_N,HIT,TRAVEL,"
         "get hp(){return hp},setHP(v){hp=v},get guns(){return guns},get shells(){return shells},get warn(){return aaWarn},get stillT(){return stillT},setStill(v){stillT=v},"
-        "get aaLast(){return aaLast},setAALast(v){aaLast=v},get picks(){return radarPicks},fireGun,pickRadar,AA_RANGE,AA_N,bgm,get actx(){return actx},say,endGame,bgmTick,bgmStart,jingle,endJingle,turnStep,stickL:L,get MPY(){return MPY},wordParts,setQ(i,m){target=MBANK[i];curAns=m;setPrompt()},setW(w){target=w;setPrompt()}};\n" + MARK)
+        "get aaLast(){return aaLast},setAALast(v){aaLast=v},get picks(){return radarPicks},fireGun,pickRadar,AA_RANGE,AA_N,bgm,get actx(){return actx},say,endGame,bgmTick,bgmStart,jingle,endJingle,turnStep,stickL:L,get MPY(){return MPY},wordParts,setQ(i,m){target=MBANK[i];curAns=m;setPrompt()}};\n" + MARK)
 PATCHED = SRC.replace(MARK, HOOK, 1)
 # Chrome 不讓 file:// 頁面用 fetch 讀 file:// 檔，所以測試版把題庫網址換成假網址再由測試端送出（遊戲其餘程式不動）
 assert PATCHED.count("await fetch(path, {cache:'no-cache'})") == 1
@@ -29,7 +29,7 @@ PATCHED = PATCHED.replace("update(dt, now); renderer.render(scene, camera);", "u
 assert PATCHED.count("if (!aaWarn && qT >= AA_START") == 1
 PATCHED = PATCHED.replace("if (!aaWarn && qT >= AA_START", "if (!window.__noAA && !aaWarn && qT >= AA_START")
 THREE = open('/tmp/pp/node_modules/three/build/three.module.js', encoding='utf-8').read()
-DATA = {n: open(os.path.join(HERE, '..', 'data', n), encoding='utf-8').read() for n in ('classifiers.csv', 'measure-words.csv', 'words.csv')}
+DATA = {n: open(os.path.join(HERE, '..', 'data', n), encoding='utf-8').read() for n in ('classifiers.csv', 'measure-words.csv')}
 FLAGS = {'data': dict(DATA), 'status': {}}
 CORS = {'access-control-allow-origin': '*'}
 
@@ -90,25 +90,17 @@ def hold(pg, key, gsec):
 
 def start(pg, mode='shoot', **opts):
     pg.evaluate("document.getElementById('menu').hidden=false")
-    pg.click(f'#modes .chip[data-v="{mode}"]')
     pg.click('#go'); pg.wait_for_timeout(500)
 
 with sync_playwright() as p:
     # ───── 1) 題庫載入與選單 ─────
     b, pg, errs = page(p)
     R.check(pg.is_enabled('#go') and pg.inner_text('#bankNote') == '', '題庫載入成功：開始鈕可按、沒有警告：%s' % pg.inner_text('#bankNote'))
-    nb = J(pg, "return [J.MBANK.length,J.GROUPS.length,Object.keys(J.SETS).length,J.MPOOL.length]")
-    R.check(nb[0] == 100 and nb[1] == 5 and nb[2] == 5, '量詞題 100、分類 5、主題 5：%s' % nb)
-    R.check(pg.evaluate("document.querySelectorAll('#groups .chip').length") == 6 and pg.evaluate("document.querySelectorAll('#sets .chip').length") == 5, '選單：分類鈕 6（含全部）、主題鈕 5')
+    nb = J(pg, "return [J.MBANK.length,J.GROUPS.length,J.MPOOL.length]")
+    R.check(nb[0] == 100 and nb[1] == 5, '量詞題 100、分類 5：%s' % nb)
+    R.check(pg.evaluate("document.querySelectorAll('#groups .chip').length") == 6, '選單：分類鈕 6（含全部）')
     R.check(pg.locator('#mwSel').count() == 0 and pg.locator('#shootOpts select').count() == 0 and '只練' not in pg.inner_text('#menu'), '選單沒有「只練某一個量詞」')
-    R.check(pg.evaluate("document.getElementById('shootOpts').style.display") == 'block' and pg.evaluate("document.getElementById('gateOpts').style.display") == 'none', '預設玩法＝射擊：顯示量詞範圍')
-    pg.click('#modes .chip[data-v="gate"]'); pg.wait_for_timeout(100)
-    R.check(pg.evaluate("document.getElementById('gateOpts').style.display") == 'block' and pg.evaluate("document.getElementById('shootOpts').style.display") == 'none', '切到飛過門：顯示主題與速度')
-    for sp in ('slow', 'mid', 'fast'):
-        pg.click(f'#speeds .chip[data-v="{sp}"]'); R.check(J(pg, "return J.cfg.speed") == sp and 'on' in pg.get_attribute(f'#speeds .chip[data-v="{sp}"]', 'class'), f'速度鈕：{sp}')
-    for k in J(pg, "return Object.keys(J.SETS)"):
-        pg.click(f'#sets .chip[data-v="{k}"]'); R.check(J(pg, "return J.cfg.set") == k, f'主題鈕：{k}')
-    pg.click('#modes .chip[data-v="shoot"]')
+    R.check(pg.locator('#modes, #sets, #speeds, #gateOpts').count() == 0 and '飛過門' not in pg.inner_text('#menu') and pg.is_visible('#groups'), '選單沒有玩法、主題、速度，直接選量詞範圍')
     for g in J(pg, "return J.GROUPS"):
         pg.click(f'#groups .chip[data-v="{g}"]'); R.check(J(pg, "return J.cfg.group") == g and 'on' in pg.get_attribute(f'#groups .chip[data-v="{g}"]', 'class'), f'分類鈕：{g}')
     pg.click('#groups .chip[data-v="all"]'); R.check(J(pg, "return J.cfg.group") == 'all' and pg.locator('#groups .chip.on').count() == 1, '點「全部」：回到全部量詞')
@@ -135,16 +127,14 @@ with sync_playwright() as p:
     pg.click('#ctrls .chip[data-v="tilt"]'); R.check(not pg.is_visible('#layoutOpts'), '傾斜模式：「哪一手移動」隱藏')
     pg.click('#ctrls .chip[data-v="stick"]'); R.check(pg.is_visible('#layoutOpts'), '切回搖桿：「哪一手移動」又出現')
     R.check(pg.locator('#layouts .chip').all_inner_texts() == ['右手\nDerecha', '左手\nIzquierda'] and '哪一手移動' in pg.inner_text('#layoutOpts'), '選項文字：右手／左手')
-    for mode in ('shoot', 'gate'):
+    for mode in ('shoot',):
         for lay, turn, move, text in (('drone', '#ls', '#rs', ['升降 ・ 轉向', '前後 ・ 左右']), ('game', '#rs', '#ls', ['前後 ・ 左右', '轉向 ・ 升降'])):
             pg.evaluate("document.getElementById('menu').hidden=false")
             pg.click(f'#layouts .chip[data-v="{lay}"]'); start(pg, mode)
             tag = f'{mode}／{lay}'
             R.check(pg.evaluate(labels) == text, f'{tag}：搖桿文字 {pg.evaluate(labels)}')
             for el, dx, dy, i, sign, name in ((turn, 1, 0, 0, -1, '右轉'), (turn, 0, -1, 1, 1, '上升'), (move, 1, 0, 3, 1, '右移'), (move, 0, -1, 2, 1, '前進')):
-                if mode == 'gate' and name == '前進': continue   # 飛過門自動前進
                 o = push(pg, el, dx, dy)
-                if mode == 'gate': o[2] = 0
                 R.check(only(o, i, sign), f'{tag}：{el} {name} {[round(v, 2) for v in o]}')
     R.check(pg.evaluate("localStorage.getItem('dron.layout')") == 'game', '選擇有記下來')
     pg.reload(); pg.wait_for_timeout(2500)
@@ -153,20 +143,17 @@ with sync_playwright() as p:
     b.close()
 
     # ───── 2) 題庫壞掉／缺檔 ─────
-    FLAGS['status'] = {'words.csv': 404}
+    FLAGS['status'] = {'measure-words.csv': 404}
     b, pg, errs = page(p)
     R.check(pg.is_disabled('#go') and '題庫載入失敗' in pg.inner_text('#bankNote'), '缺一個 CSV：開始鈕停用、顯示載入失敗：' + pg.inner_text('#bankNote')[:40])
     b.close(); FLAGS['status'] = {}
     bad = dict(DATA)
     bad['classifiers.csv'] = DATA['classifiers.csv'].rstrip('\n') + "\n動物,Animales,,x,y,隻,\n動物,Animales,怪,gua,raro,\n動物,Animales,新,xin,nuevo,咪,\n"
-    bad['words.csv'] = DATA['words.csv'] + "植物,Plantas,花,huā,flor\n植物,Plantas,草,cǎo,hierba\n"
     FLAGS['data'] = bad
     b, pg, errs = page(p)
     note = pg.inner_text('#bankNote')
     R.check(pg.is_enabled('#go') and '缺資料' in note, '有缺欄位的列：略過並提醒：' + note[:60])
     R.check('不在 measure-words.csv' in note, '用到沒登記的量詞「咪」：提醒')
-    R.check('少於 3 個詞' in note, '主題少於 3 個詞：略過並提醒')
-    R.check('植物' not in J(pg, "return Object.keys(J.SETS)") and len(J(pg, "return Object.keys(J.SETS)")) == 5, '不足 3 詞的主題沒進選單')
     R.check(J(pg, "return J.MBANK.length") == 101 and J(pg, "return J.MBANK.some(i=>i.n==='怪')") is False, '缺量詞的題目略過、完整的新題收進來')
     b.close()
     FLAGS['data'] = dict(DATA)
@@ -195,7 +182,7 @@ with sync_playwright() as p:
     # ───── 4) 射擊玩法：真的開火 ─────
     b, pg, errs = page(p)
     start(pg, 'shoot')
-    R.check(J(pg, "return [J.state,J.round,J.score,J.hp]") == ['play', 1, 0, 100] and pg.inner_text('#hpN') == '100' and pg.is_visible('#hpBar') and not pg.is_visible('#lf'), '開局：第 1 題、0 分、血量 100（血條取代 3 條命）')
+    R.check(J(pg, "return [J.state,J.round,J.score,J.hp]") == ['play', 1, 0, 100] and pg.inner_text('#hpN') == '100' and pg.is_visible('#hpBar') , '開局：第 1 題、0 分、血量 100（血條取代 3 條命）')
     c = prompt_cols(pg)
     R.check(not pg.is_visible('#menu') and c[0][1] == '一' and c[1][1:] == ['', 'blank'] and chars(c[2:]) == J(pg, "return J.target.n"), '提示：一＿＋名詞 %s' % c)
     R.check(c[1][0] == J(pg, "return J.MPY[J.curAns]") and all(x[0] for x in c), '沒勾「顯示拼音」：題目每個字上面仍有拼音，空格上面是要填的量詞拼音')
@@ -303,73 +290,6 @@ with sync_playwright() as p:
     pg.click('#toMenu'); R.check(pg.is_visible('#menu') and not pg.is_visible('#end'), '結算畫面「回選單」')
     b.close()
 
-    # ───── 5) 飛過門 ─────
-    b, pg, errs = page(p)
-    start(pg, 'gate')
-    R.check(J(pg, "return [J.state,J.round,J.gates.length]") == ['play', 1, 3], '開局：3 個門')
-    g = J(pg, "return J.gates.map(g=>({w:g.word.zh,air:g.air,x:g.obj.position.x,y:g.obj.position.y,z:g.obj.position.z}))")
-    tz = J(pg, "return J.target.zh")
-    R.check(sorted(set(x['w'] for x in g)) == sorted(x['w'] for x in g) and tz in [x['w'] for x in g], '三個門詞不同、其中一個是題目：' + tz)
-    R.check(all(125 < math.hypot(x['x'], x['z'] - 6) < 175 for x in g), '門在前方 130～170 公尺')
-    c = prompt_cols(pg); tp = J(pg, "return J.target.py")
-    R.check(chars(c) == f'飛過「{tz}」' and ''.join(x[0] for x in c) == tp.replace(' ', '') and [x[1] for x in c if x[0]] == list(tz), '提示：飛過「詞」，詞的每個字上面有拼音 %s' % c)
-    R.check(not pg.is_visible('#fire') and not pg.is_visible('#ammoP'), '飛過門：沒有射擊鈕與彈匣')
-    # 自動前進速度
-    for sp, v in (('slow', 10), ('mid', 14), ('fast', 20)):
-        b2, pg2, e2 = page(p)
-        pg2.click('#modes .chip[data-v="gate"]'); pg2.click(f'#speeds .chip[data-v="{sp}"]'); pg2.click('#go'); pg2.wait_for_timeout(300)
-        pg2.wait_for_function("window.__dron.playT>1.5", timeout=30000)
-        z0 = J(pg2, "return [J.D.x,J.D.z,J.playT]"); pg2.wait_for_function("window.__dron.playT>%f" % (z0[2] + 1.5), timeout=30000); z1 = J(pg2, "return [J.D.x,J.D.z,J.playT]")
-        d = math.hypot(z1[0] - z0[0], z1[1] - z0[1]) / (z1[2] - z0[2])
-        R.check(0.55 * v < d < 1.1 * v, f'速度「{sp}」：每秒約 {d:.1f} 公尺（設定 {v}）')
-        b2.close()
-    # 不能回頭：按 S 沒有後退；轉向限制 ±60°（先重開一局，避免前面等待時無人機已自己飛過頭）
-    pg.click('#menuBtn'); pg.click('#go'); pg.wait_for_timeout(300)
-    y0 = J(pg, "return J.D.yaw"); pg.keyboard.down('ArrowLeft'); t0 = J(pg, "return J.playT"); pg.wait_for_function("window.__dron.playT>%f" % (t0 + 1.6), timeout=30000); pg.keyboard.up('ArrowLeft')
-    dy = J(pg, "return Math.abs(J.D.yaw-J.gHead)")
-    R.check(dy <= 1.0471976 + 0.01 and dy > 0.9, '一直往左轉：最多轉到 60°（%.2f rad）' % dy)
-    # 錯過
-    J(pg, "const D=J.D;const f=[-Math.sin(J.gHead),-Math.cos(J.gHead)];D.x+=f[0]*(J.gFar+40);D.z+=f[1]*(J.gFar+40)"); pg.wait_for_timeout(300)
-    R.check(J(pg, "return [J.state,J.score,J.lives]") == ['fb', 0, 3] and '錯過答題機會' in pg.inner_text('#fb'), '飛過最遠的門還沒選：錯過，不扣命不加分')
-    try: pg.wait_for_function("window.__dron.round===2&&window.__dron.state==='play'", timeout=15000); ok2 = True
-    except Exception: ok2 = False
-    R.check(ok2, '自動換下一題：%s' % J(pg, "return [J.state,J.round,J.lives]"))
-    # 飛錯
-    def fly_through(word_ok):
-        info = J(pg, """const g=J.gates.find(g=>(J.target.zh===g.word.zh)===a);const o=g.obj;
-          const v=o.localToWorld(new (o.position.constructor)(0,0,6));const v2=o.localToWorld(new (o.position.constructor)(0,0,-6));return [v.x,v.y,v.z,v2.x,v2.y,v2.z]""", word_ok)
-        J(pg, "const D=J.D;D.x=a[0];D.y=a[1];D.z=a[2];D.vf=D.vs=D.vy=0", info[:3]); pg.wait_for_timeout(120)
-        J(pg, "const D=J.D;D.x=a[0];D.y=a[1];D.z=a[2]", info[3:]); pg.wait_for_timeout(250)
-    fly_through(False)
-    R.check(J(pg, "return [J.score,J.lives]") == [0, 2] and '飛錯了' in pg.inner_text('#fb'), '飛過錯的門：命 −1、不加分')
-    pg.wait_for_timeout(2200)
-    fly_through(True)
-    R.check(J(pg, "return [J.score,J.correct]") == [100, 1] and '答對了' in pg.inner_text('#fb'), '飛過對的門：+100')
-    R.check(not errs, '沒有網頁錯誤 %s' % errs)
-    b.close()
-
-    # 飛過門打完 10 題
-    b, pg, errs = page(p)
-    start(pg, 'gate')
-    for i in range(10):
-        wait_state(pg, 'play', 6000)
-        info = J(pg, """const g=J.gates.find(g=>J.target.zh===g.word.zh);const o=g.obj;const V=o.position.constructor;
-          const v=o.localToWorld(new V(0,0,6));const v2=o.localToWorld(new V(0,0,-6));return [v.x,v.y,v.z,v2.x,v2.y,v2.z]""")
-        J(pg, "const D=J.D;D.x=a[0];D.y=a[1];D.z=a[2]", info[:3]); pg.wait_for_timeout(120)
-        J(pg, "const D=J.D;D.x=a[0];D.y=a[1];D.z=a[2]", info[3:]); pg.wait_for_timeout(2100)
-    wait_state(pg, 'end', 6000)
-    R.check(pg.inner_text('#endT') == '任務完成！' and pg.inner_text('#endS') == '1000', '飛過門 10 題全對：1000 分')
-    R.check(J(pg, "return Object.keys(J.SETS)")[0] in pg.inner_text('#endC'), '結算顯示主題：' + pg.inner_text('#endC'))
-    b.close()
-
-    # 三個主題的詞：題目一定來自所選主題
-    for k in ('交通', '動物', '水果', '顏色', '食物'):
-        b, pg, errs = page(p)
-        pg.click('#modes .chip[data-v="gate"]'); pg.click(f'#sets .chip[data-v="{k}"]'); pg.click('#go'); pg.wait_for_timeout(400)
-        ok = J(pg, "return J.gates.every(g=>J.SETS[J.cfg.set].w.includes(g.word))")
-        R.check(ok and J(pg, "return J.cfg.set") == k, f'主題「{k}」：3 個門的詞都來自該主題')
-        b.close()
-
     # ───── 6) 選項：拼音、聽力模式 ─────
     b, pg, errs = page(p)
     pg.check('#optPy'); start(pg, 'shoot')
@@ -390,10 +310,6 @@ with sync_playwright() as p:
     R.check(any(s.startswith('一') and J(pg, "return J.target.n") in s for s in sp2[sp0:]), '射完後念出完整答案：%s' % sp2[sp0:])
     pg.click('#spk'); R.check(pg.evaluate("window.__spoken.at(-1).text") == J(pg, "return J.target.n"), '喇叭鈕：重念名詞')
     R.check(all(abs(s['rate'] - 0.85) < 1e-6 and s['lang'] == 'zh-TW' for s in pg.evaluate("window.__spoken.filter(s=>s.text)")), '念的語言 zh-TW、速度 0.85')
-    b.close()
-    b, pg, errs = page(p)
-    pg.check('#optListen'); pg.click('#modes .chip[data-v="gate"]'); pg.click('#go'); pg.wait_for_timeout(400)
-    R.check(pg.inner_text('#pz').strip() == '聽，然後飛過正確的字' and not prompt_cols(pg) and J(pg, "return J.target.zh") in pg.evaluate("window.__spoken.map(s=>s.text)"), '飛過門聽力：不顯示題目、念出詞語')
     b.close()
     # 找不到中文語音／瀏覽器不能朗讀
     b, pg, errs = page(p, extra="Object.defineProperty(window,'speechSynthesis',{get(){return {getVoices:()=>[],speak(){},cancel(){}}},configurable:true});")
@@ -486,13 +402,11 @@ with sync_playwright() as p:
     b.close()
 
     # ───── 9) 速度上限 ─────
-    for mode, lim in (('shoot', {'w': ('vf', 28), 's': ('vf', -14), 'd': ('vs', 16), 'ArrowUp': ('vy', 12)}),
-                      ('gate', {'d': ('vs', 10), 'ArrowUp': ('vy', 8)})):
+    for mode, lim in (('shoot', {'w': ('vf', 28), 's': ('vf', -14), 'd': ('vs', 16), 'ArrowUp': ('vy', 12)}),):
         b, pg, errs = page(p)
         start(pg, mode)
         for key, (v, want) in lim.items():
             J(pg, "const D=J.D;D.x=0;D.z=0;D.y=%s;D.yaw=0;D.vf=D.vs=D.vy=0" % (5 if key == 'ArrowUp' else 55))
-            if mode == 'gate' and key == 'd': pg.click('#menuBtn'); pg.click('#go'); pg.wait_for_timeout(200); J(pg, "J.D.y=55")
             t0 = J(pg, "return J.playT"); pg.keyboard.down(key)
             pg.wait_for_function("window.__dron.playT>%f" % (t0 + 1.7), timeout=30000)
             got = J(pg, "return J.D.%s" % v); kmh = pg.inner_text('#spd'); pg.keyboard.up(key)
@@ -626,14 +540,6 @@ with sync_playwright() as p:
     pg.click('#again'); pg.wait_for_timeout(400)
     R.check(J(pg, "return [J.hp,J.guns.length,J.shells.length]") == [100, 6, 0], '再玩一次：血量 100、6 座砲')
     b.close()
-    # 飛過門不受影響
-    b, pg, errs = page(p, extra="window.__noAA=false;")
-    start(pg, 'shoot'); pg.click('#menuBtn'); start(pg, 'gate'); pg.wait_for_timeout(4000)
-    R.check(J(pg, "return [J.guns.length,J.shells.length,J.warn,J.lives]")[:3] == [0, 0, None], '飛過門：沒有高射炮')
-    R.check(not pg.is_visible('#radar') and not pg.is_visible('#hpW') and pg.is_visible('#lf') and pg.is_visible('#hdBox') and pg.evaluate("document.getElementById('spdBox').style.top") == '150px', '飛過門：沒有雷達與血條，畫面維持原狀')
-    R.check(not errs, '沒有網頁錯誤 %s' % errs)
-    b.close()
-
     # ───── 12) 背景音樂 ─────
     b, pg, errs = page(p)
     BG = "return {on:!!J.bgm.bus,st:J.bgm.style,bar:J.bgm.bar,played:J.bgm.played,next:J.bgm.next,vol:J.bgm.bus?J.bgm.bus.gain.value:null,ctx:J.actx?J.actx.state:null,t:J.actx?J.actx.currentTime:0}"
@@ -667,8 +573,8 @@ with sync_playwright() as p:
     J(pg, "J.bgm.style='B';J.bgm.played=0;J.bgmStart()"); pg.wait_for_timeout(4000)
     kept = J(pg, BG)['played']; pg.click('#menuBtn'); a = J(pg, BG); pg.wait_for_timeout(2500); c = J(pg, BG)
     R.check(not a['on'] and c['next'] == a['next'] and c['played'] == a['played'] >= kept, '回選單：音樂停止、不再排音符、計時暫停')
-    start(pg, 'gate'); c = J(pg, BG)
-    R.check(c['on'] and c['st'] == 'B' and c['played'] >= kept, '飛過門也有配樂；時間接著累計（%.1f → %.1f）' % (kept, c['played']))
+    start(pg, 'shoot'); c = J(pg, BG)
+    R.check(c['on'] and c['st'] == 'B' and c['played'] >= kept, '再開一局：配樂接著放；時間接著累計（%.1f → %.1f）' % (kept, c['played']))
     pg.wait_for_timeout(3500); vol_near(0.2)
     pg.click('#spk'); low = vol_near(0.05)
     R.check(low, '念中文時音樂變小聲')
@@ -708,7 +614,7 @@ with sync_playwright() as p:
     R.check(all(o['all'] > 0.1 and o['tail'] < 0.01 for o in off) and abs(off[0]['sum'] - off[1]['sum']) > 1, '勝利與戰敗是兩段不同的音樂，時間到就沒聲音 %s' % [(round(o['len'], 1), round(o['all'], 2), round(o['tail'], 4)) for o in off])
     R.check(all(abs(n - o['len']) < 0.01 for n, o in zip(played, off)) and abs(played[0] - played[1]) > 0.3, '結算畫面實際播的就是各自那一段（%.2f／%.2f 秒）' % tuple(played))
     J(pg, "J.endGame(true)"); pg.click('#toMenu'); R.check(J(pg, JG)['on'] is False and pg.is_visible('#menu'), '結算畫面按回選單：結束配樂停止')
-    start(pg, 'gate'); J(pg, "J.endGame(false)"); g = J(pg, JG); R.check(g['on'] and g['win'] is False, '飛過門也有結束配樂')
+    start(pg, 'shoot'); J(pg, "J.endGame(false)"); g = J(pg, JG); R.check(g['on'] and g['win'] is False, '再開一局：戰敗也有結束配樂')
     pg.evaluate("()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'))}")
     R.check(J(pg, JG)['on'] is False, '結算畫面切到別的 App：結束配樂停止')
     pg.evaluate("()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>false});document.dispatchEvent(new Event('visibilitychange'))}")
@@ -728,13 +634,14 @@ with sync_playwright() as p:
 with sync_playwright() as p:
     import unicodedata
     b, pg, errs = page(p, width=667, height=375)
-    rows = J(pg, "return [...J.MBANK.map(i=>[i.n,i.py]),...Object.values(J.SETS).flatMap(s=>s.w.map(w=>[w.zh,w.py]))].map(([z,y])=>[z,y,J.wordParts(z,y)])")
+    rows = J(pg, "return [...J.MBANK.map(i=>[i.n,i.py])] .map(([z,y])=>[z,y,J.wordParts(z,y)])")
     bad = [r for r in rows if len(r[2]) != len(r[0]) or ''.join(x[1] for x in r[2]) != r[0] or ''.join(x[0] for x in r[2]) != r[1].replace(' ', '') or not all(x[0] for x in r[2])]
-    R.check(len(rows) == 140 and not bad, '題庫 140 個詞的拼音都能一字一段：%d 個切不開 %s' % (len(bad), bad[:4]))
+    R.check(len(rows) == 100 and not bad, '題庫 100 個詞的拼音都能一字一段：%d 個切不開 %s' % (len(bad), bad[:4]))
     want = {'蛋糕': 'dàn gāo', '黃瓜': 'huáng gua', '珍珠奶茶': 'zhēn zhū nǎi chá', '腳踏車': 'jiǎo tà chē', '星星': 'xīng xing', '太陽': 'tài yáng', '衣服': 'yī fú', '牛奶': 'niú nǎi',
             '蘋果': 'píng guǒ', '公車': 'gōng chē', '計程車': 'jì chéng chē', '鑰匙': 'yào shi', '房間': 'fáng jiān', '新聞': 'xīn wén', '可樂': 'kě lè', '紅色': 'hóng sè'}
     got = {r[0]: ' '.join(x[0] for x in r[2]) for r in rows}
-    R.check(all(got[k] == v for k, v in want.items()), '切的位置正確：%s' % {k: got[k] for k, v in want.items() if got[k] != v})
+    want = {k: v for k, v in want.items() if k in got}   # 飛過門的詞（水果、顏色…）已拿掉，只查量詞題庫裡有的
+    R.check(len(want) >= 8 and all(got[k] == v for k, v in want.items()), '切的位置正確：%s' % {k: got[k] for k, v in want.items() if got[k] != v})
     ex = J(pg, "return [['反感','fǎngǎn'],['西安',\"xī'ān\"],['方案',\"fāng'àn\"],['女兒','nǚ ér']].map(([z,y])=>J.wordParts(z,y).map(x=>x[0]).join('|'))")
     R.check(ex == ['fǎn|gǎn', 'xī|ān', 'fāng|àn', 'nǚ|ér'], '以後新增詞：隔音符號、空格、ü 都切得對 %s' % ex)
     R.check(J(pg, "return J.wordParts('三個字','abc')") == [['abc', '三個字']], '拼音寫錯切不開：整個詞共用一段拼音，不出錯')
@@ -753,9 +660,6 @@ with sync_playwright() as p:
     R.check(all(q['c'][1] == [q['py'], '', 'rb blank'] and chars(q['c'][2:]) == q['n'] for q in allq), '全部 %d 種題目：空格上面是該量詞拼音、字空著' % len(allq))
     R.check(all(q['above'] for q in allq), '拼音在字的正上方')
     R.check(all(q['inside'] and q['oneRow'] and q['bottom'] < 375 * 0.4 for q in allq), '窄螢幕 667×375：題目一行放得下、不超出框、不擋準星（框底最低 %d）' % max(q['bottom'] for q in allq))
-    gw = J(pg, """J.cfg.mode='gate';const out=Object.values(J.SETS).flatMap(s=>s.w).map(w=>{J.setW(w);const pr=document.getElementById('prompt').getBoundingClientRect();
-        return [...document.querySelectorAll('#pz .rb span')].every(e=>{const r=e.getBoundingClientRect();return r.left>=pr.left&&r.right<=pr.right})&&new Set([...document.querySelectorAll('#pz .rb')].map(e=>Math.round(e.getBoundingClientRect().top))).size===1});J.cfg.mode='shoot';return out""")
-    R.check(len(gw) == 40 and all(gw), '飛過門 40 個詞的題目也放得下')
     d = J(pg, "return Object.fromEntries(['夢','電影','新聞'].map(n=>[n,J.MBANK.find(i=>i.n===n).a]))")
     R.check(d == {'夢': ['個', '場'], '電影': ['部', '場'], '新聞': ['則', '條']}, '夢、電影、新聞的可接受量詞：%s' % d)
     R.check(J(pg, "return J.MPY['個']") == 'ge', '量詞「個」標 ge')
@@ -783,6 +687,41 @@ with sync_playwright() as p:
     ans = J(pg, "return J.curAns"); wrong_m = J(pg, "return J.targets.find(x=>!x.dead&&!J.target.a.includes(x.m)).m")
     aim_at(pg, wrong_m); pg.wait_for_timeout(150); fire(pg); c = prompt_cols(pg)
     R.check(c[1][1:] == [ans, 'blank filled'], '射錯（射了「%s」）：空格填正確的「%s」' % (wrong_m, ans))
+    R.check(not errs, '沒有網頁錯誤 %s' % errs)
+    b.close()
+
+# ───── 14) 結算畫面：列出這一局每一題 ─────
+with sync_playwright() as p:
+    b, pg, errs = page(p, width=844, height=390)
+    start(pg, 'shoot')
+    a1 = J(pg, "return J.curAns"); n1 = J(pg, "return J.target.n"); es1 = J(pg, "return J.target.es")
+    aim_at(pg, a1); pg.wait_for_timeout(150); fire(pg)
+    pg.wait_for_function("window.__dron.round===2&&window.__dron.state==='play'", timeout=15000)
+    a2 = J(pg, "return J.curAns"); n2 = J(pg, "return J.target.n")
+    wrong_m = J(pg, "return J.targets.find(x=>!x.dead&&!J.target.a.includes(x.m)).m")
+    aim_at(pg, wrong_m); pg.wait_for_timeout(150); fire(pg)
+    pg.wait_for_function("window.__dron.round===3&&window.__dron.state==='play'", timeout=15000)
+    a3 = J(pg, "return J.curAns"); n3 = J(pg, "return J.target.n")
+    J(pg, "J.endGame(false)"); pg.wait_for_timeout(300)
+    rows = pg.evaluate("()=>[...document.querySelectorAll('#endList .qr')].map(r=>({cls:r.className,mk:r.querySelector('.mk').textContent,ph:r.querySelector('.ph').textContent.replace(/[a-zA-Züāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜǹńň\\' ]/g,''),rt:[...r.querySelectorAll('.ph rt')].map(e=>e.textContent),es:r.querySelector('.es').textContent,nt:(r.querySelector('.nt')||{textContent:''}).textContent}))")
+    R.check(len(rows) == 3, '結算畫面列出出現過的 3 題（不是 10 題）：%d' % len(rows))
+    R.check(rows[0]['cls'] == 'qr ok' and rows[0]['mk'] == '✓' and rows[0]['ph'] == '一' + a1 + n1 and rows[0]['es'] == es1, '第 1 題答對：✓、一%s%s、西文意思 %s' % (a1, n1, rows[0]))
+    R.check(rows[1]['cls'] == 'qr bad' and rows[1]['mk'] == '✗' and rows[1]['ph'] == '一' + a2 + n2 and ('你射的是「%s」' % wrong_m) in rows[1]['nt'], '第 2 題射錯：✗、顯示正確量詞和你射的「%s」 %s' % (wrong_m, rows[1]))
+    R.check(rows[2]['cls'] == 'qr none' and rows[2]['mk'] == '–' and rows[2]['ph'] == '一' + a3 + n3 and '沒有作答' in rows[2]['nt'], '第 3 題沒作答：–、仍列出正確量詞 %s' % rows[2])
+    R.check(all(len(r['rt']) == len(r['ph']) and all(r['rt']) for r in rows), '每個字上面都有拼音（含「一」和量詞）')
+    R.check(rows[0]['rt'][1] == J(pg, "return J.MPY[a]", a1) and rows[0]['rt'][0] in ('yí', 'yì'), '量詞拼音、「一」變調正確 %s' % rows[0]['rt'])
+    # 也算對的量詞、有用提示（直接放一筆資料）
+    J(pg, "const it=J.MBANK.find(i=>i.n==='夢');J.results.length=0;J.results.push({it,ans:'個',st:'ok',shot:'個',hint:true},{it:J.MBANK.find(i=>i.n==='新聞'),ans:'則',st:'bad',shot:'份',hint:false});J.renderEndList()")
+    r2 = pg.evaluate("()=>[...document.querySelectorAll('#endList .qr .nt')].map(e=>e.textContent)")
+    R.check('有用提示' in r2[0] and '也可以說：一場夢' in r2[0] and '你射的是「份」' in r2[1] and '也可以說：一條新聞' in r2[1], '也算對的量詞、有用提示都列出來 %s' % r2)
+    # 版面：手機橫放（844×390）分數與按鈕不被擠出畫面，右邊的題目可以上下滑
+    J(pg, "J.results.length=0;J.MBANK.slice(0,10).forEach(it=>J.results.push({it,ans:it.a[0],st:'ok',shot:it.a[0],hint:false}));J.renderEndList()")
+    lay = pg.evaluate("()=>{const q=s=>document.querySelector(s).getBoundingClientRect(),R=document.getElementById('endList').parentNode;return {score:q('#endS'),btn:[...document.querySelectorAll('#end .btns button')].map(b=>{const r=b.getBoundingClientRect();return [r.top,r.bottom]}),card:q('#endCard'),scroll:R.scrollHeight>R.clientHeight,list:q('#endList')}}")
+    R.check(lay['score']['top'] >= 0 and all(t >= 0 and b <= 390 for t, b in lay['btn']) and lay['card']['bottom'] <= 390 and lay['card']['top'] >= 0, '844×390：分數、按鈕、整張卡都在畫面內 %s' % lay['btn'])
+    R.check(lay['scroll'], '10 題放不下時，右邊題目列表可以上下滑')
+    pg.screenshot(path='/tmp/end.png')
+    pg.click('#again'); pg.wait_for_timeout(500)
+    R.check(J(pg, "return [J.results.length,J.round]") == [1, 1], '再玩一次：題目紀錄清空、重新計')
     R.check(not errs, '沒有網頁錯誤 %s' % errs)
     b.close()
 
