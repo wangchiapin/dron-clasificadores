@@ -23,7 +23,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#10140f;color:#b6f5a4;
 #prompt .top{display:flex;justify-content:space-between;font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:1px;color:#8fcf80}
 #pz{display:flex;justify-content:center;align-items:flex-start;gap:5px;font-size:26px;font-weight:700;color:#f1fbec;line-height:1.2}
 .rb{display:flex;flex-direction:column;align-items:center}                      /* 題目：每個字上面放拼音 */
-.rt{height:18px;font-family:'Noto Sans','Noto Sans TC',sans-serif;font-size:14px;font-weight:400;line-height:18px;color:#8fcf80;white-space:nowrap}
+.rt{height:18px;font-family:'Noto Sans','Noto Sans TC',sans-serif;font-size:14px;font-weight:400;line-height:18px;color:#8fcf80;white-space:pre}
+#pz.two .rt{height:34px;line-height:17px}#pz.off .rt{display:none}
 .rc{display:block;box-sizing:border-box;height:33px;line-height:30px;white-space:nowrap}
 .rb.blank .rc{min-width:34px;padding:0 3px;border-bottom:3px solid #f1fbec}
 .rb.filled .rc{color:#b6f5a4;border-color:#b6f5a4}
@@ -34,7 +35,8 @@ button{font-family:inherit}
 .hbtn{pointer-events:auto;cursor:pointer;color:#b6f5a4;background:rgba(8,12,9,.62);border:1px solid rgba(182,245,164,.35);font-size:13px;min-height:34px;padding:0 12px}
 .joy{position:absolute;bottom:28px;width:104px;height:104px;border-radius:50%;border:2px solid rgba(182,245,164,.55);background:rgba(8,12,9,.4);pointer-events:auto;touch-action:none}
 .joy .k{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(182,245,164,.28);border:2px solid #b6f5a4}
-.joy .l{position:absolute;left:-20px;right:-20px;top:-22px;text-align:center;font-size:12px;color:#b6f5a4;pointer-events:none}
+.joy .l{position:absolute;left:-20px;right:-20px;bottom:calc(100% + 4px);text-align:center;font-size:12px;line-height:1.25;color:#b6f5a4;pointer-events:none}
+.joy .l small{display:block;font-size:10px;color:#8fcf80}
 #calib{position:absolute;right:36px;bottom:40px;width:104px;height:80px;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;pointer-events:auto;cursor:pointer;color:#f1fbec;background:rgba(8,12,9,.5);border:2px solid rgba(182,245,164,.55);border-radius:12px;font-size:15px;font-weight:700}
 #calib small{font-size:11px;font-weight:400;color:#b6f5a4}
 #fb{position:absolute;left:0;right:0;top:112px;text-align:center;font-size:34px;font-weight:700;letter-spacing:2px;text-shadow:0 2px 8px #000;opacity:0;transition:opacity .15s}
@@ -55,11 +57,14 @@ button{font-family:inherit}
 #fb small{display:block;font-size:16px;font-weight:400;color:#f1fbec;letter-spacing:1px}
 #toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(8,12,9,.85);border:1px solid rgba(182,245,164,.5);padding:8px 14px;font-size:14px;color:#f1fbec;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;text-align:center}
 #toast.show{opacity:1}
+#toast{white-space:pre-line}
 .ov{position:fixed;inset:0;background:rgba(10,14,11,.9);display:flex;align-items:center;justify-content:center;z-index:10;padding:10px}
 .ov[hidden]{display:none}
 .card{width:100%;max-width:560px;max-height:100%;overflow:auto;padding:16px 20px;border:1px solid rgba(182,245,164,.5);background:rgba(8,12,9,.9);color:#e9f7e3}
 .card h1{margin:0 0 2px;font-size:22px;letter-spacing:2px;color:#f1fbec}
 .card .sub{font-size:13px;color:#8fcf80;margin-bottom:10px}
+.card .sub small{display:block;font-size:12px;margin-top:2px}
+.card h1 small{display:block;font-size:13px;letter-spacing:1px;color:#8fcf80;font-weight:400}
 .cpr{margin-top:12px;font-size:10px;line-height:1.4;color:#6f9565;text-align:center}
 .card h2{margin:10px 0 5px;font-size:12px;font-weight:400;color:#8fcf80;letter-spacing:1px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -73,19 +78,23 @@ button{font-family:inherit}
 .go:disabled{opacity:.4;cursor:default}
 .go small{display:block;font-size:12px;font-weight:400;letter-spacing:1px}
 .note{font-size:12px;color:#8fcf80;margin-top:6px;line-height:1.5}
+.note .fl{margin-top:4px;color:#6f9565}
+#setBox .chip{min-height:32px;padding:3px 10px;font-size:14px}
+.setRow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:6px}.setRow h2{margin:0;flex:0 0 165px}
 #endCard{max-width:800px;display:grid;grid-template-columns:230px 1fr;gap:4px 20px;text-align:left}
 #endCard .endL{text-align:center;align-self:start}#endCard .cpr{grid-column:1/-1}
 #endCard .endR{min-width:0;max-height:calc(100dvh - 90px);overflow:auto}#endCard .endR h2{margin-top:0}
 #endCard .endL .btns{flex-direction:column}
 .qr{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid rgba(182,245,164,.2)}
 .qr .mk{flex:none;width:22px;text-align:center;font-size:18px;line-height:2.1;color:#b6f5a4}.qr.bad .mk{color:#ff8a6d}.qr.none .mk{color:#8fcf80}
-.qr .tx{min-width:0}.qr .ph{font-size:22px;color:#f1fbec;line-height:1.9}.qr .ph ruby{ruby-position:over}.qr .ph rt{font-size:10px;color:#b6f5a4}
+.qr .tx{min-width:0}.qr .ph{display:flex;flex-wrap:wrap;align-items:flex-end;gap:0 6px;font-size:22px;color:#f1fbec}.qr .ph .eb{display:flex;flex-direction:column;align-items:center}.qr .ph .rt{height:13px;font-size:10px;line-height:13px;color:#b6f5a4;white-space:pre}.qr .ph.two .rt{height:26px;line-height:13px}.qr .ph.off .rt{display:none}.qr .ph .rc{height:30px;line-height:30px}
 .qr .ph .ans{color:#b6f5a4;font-weight:700}.qr .es{font-size:13px;color:#8fcf80}.qr .nt{font-size:12px;color:#ffb3a0}
 @media (max-width:640px){#endCard{grid-template-columns:1fr}#endCard .endR{max-height:none}}
 #end .big{font-size:40px;font-family:'Share Tech Mono',monospace;color:#f1fbec;margin:4px 0}
 #end .btns{display:flex;gap:8px;margin-top:12px}
 #end .btns button{flex:1;min-height:48px;font-size:16px;cursor:pointer}
 #fire{position:absolute;right:160px;bottom:34px;width:84px;height:84px;border-radius:50%;pointer-events:auto;cursor:pointer;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#f1fbec;background:rgba(255,106,77,.22);border:2px solid #ff8a6d;font-size:15px;font-weight:700;touch-action:none;padding:0}
+#fire small{display:block;font-size:10px;font-weight:400;color:#ffb3a0;line-height:1.1}
 #fire:active{background:rgba(255,106,77,.55)}
 select{font:inherit;font-size:15px;min-height:36px;color:#b6f5a4;background:#10140f;border:1px solid rgba(182,245,164,.45);padding:2px 8px}
 #rotate{z-index:30;text-align:center;font-size:20px;line-height:1.7;color:#f1fbec}
@@ -107,7 +116,7 @@ select{font:inherit;font-size:15px;min-height:36px;color:#b6f5a4;background:#101
 <div id="hud">
   <div class="p" style="left:22px;top:20px;padding:0;background:none;border:0">
     <div class="p row" style="position:static;letter-spacing:1px"><span class="dot"></span><span>REC ・ FPV-01</span><span id="tm" style="color:#e9f7e3">00:00</span></div>
-    <div class="p row" style="position:static;margin-top:6px;font-family:'Noto Sans TC',sans-serif"><span>得分</span><span id="sc" style="font-family:'Share Tech Mono',monospace;font-size:14px;color:#e9f7e3">0000</span><span id="hpW"><span id="hpBar" aria-label="血量"><i></i></span><span id="hpN">100</span></span></div>
+    <div class="p row" style="position:static;margin-top:6px;font-family:'Noto Sans TC',sans-serif"><span id="lblSc">得分</span><span id="sc" style="font-family:'Share Tech Mono',monospace;font-size:14px;color:#e9f7e3">0000</span><span id="hpW"><span id="hpBar" aria-label="血量" data-aria="hpAria"><i></i></span><span id="hpN">100</span></span></div>
   </div>
 
   <div class="p" id="prompt">
@@ -116,13 +125,13 @@ select{font:inherit;font-size:15px;min-height:36px;color:#b6f5a4;background:#101
   </div>
 
   <div style="position:absolute;right:22px;top:20px;display:flex;flex-direction:column;gap:6px;align-items:flex-end">
-    <button type="button" class="hbtn" id="menuBtn">選單 / Menú</button>
+    <button type="button" class="hbtn" id="menuBtn" data-i="menuBtn" data-f="slash">選單 / Menú</button>
     <div class="p" id="hdBox" style="position:static;text-align:right"><small>HDG 方向</small><span id="hd" style="font-size:16px;color:#f1fbec">N 000</span></div>
   </div>
 
-  <div class="p" style="left:22px;top:150px"><small>ALT 高度</small><b id="alt">12 m</b></div>
-  <div class="p" id="spdBox" style="right:22px;top:150px;text-align:right"><small>SPD 速度</small><b id="spd">0 km/h</b></div>
-  <div id="radar" aria-label="雷達"><svg width="108" height="108" viewBox="-54 -54 108 108" font-family="monospace"><circle r="52" fill="rgba(8,12,9,.72)" stroke="#b6f5a4" stroke-opacity=".7"/><circle r="38" fill="none" stroke="#b6f5a4" stroke-opacity=".25"/><circle r="20" fill="none" stroke="#b6f5a4" stroke-opacity=".25"/><path d="M0 0 L-22 -34 A40 40 0 0 1 22 -34 Z" fill="#b6f5a4" opacity=".12"/><path d="M0 -6 L5 5 L0 2 L-5 5 Z" fill="#f1fbec"/><g id="rdDots"></g><text id="rdN" x="0" y="-41" font-size="11" font-weight="700" fill="#b6f5a4" text-anchor="middle">N</text></svg></div>
+  <div class="p" style="left:22px;top:150px"><small id="lblAlt">ALT 高度</small><b id="alt">12 m</b></div>
+  <div class="p" id="spdBox" style="right:22px;top:150px;text-align:right"><small id="lblSpd">SPD 速度</small><b id="spd">0 km/h</b></div>
+  <div id="radar" aria-label="雷達" data-aria="radarAria"><svg width="108" height="108" viewBox="-54 -54 108 108" font-family="monospace"><circle r="52" fill="rgba(8,12,9,.72)" stroke="#b6f5a4" stroke-opacity=".7"/><circle r="38" fill="none" stroke="#b6f5a4" stroke-opacity=".25"/><circle r="20" fill="none" stroke="#b6f5a4" stroke-opacity=".25"/><path d="M0 0 L-22 -34 A40 40 0 0 1 22 -34 Z" fill="#b6f5a4" opacity=".12"/><path d="M0 -6 L5 5 L0 2 L-5 5 Z" fill="#f1fbec"/><g id="rdDots"></g><text id="rdN" x="0" y="-41" font-size="11" font-weight="700" fill="#b6f5a4" text-anchor="middle">N</text></svg></div>
 
   <svg style="position:absolute;left:50%;top:50%;margin:-30px 0 0 -30px" width="60" height="60" viewBox="-30 -30 60 60" fill="none" stroke="#b6f5a4" stroke-width="1.6" aria-hidden="true">
     <circle r="15"/><line x1="0" y1="-25" x2="0" y2="-15"/><line x1="0" y1="15" x2="0" y2="25"/><line x1="-25" y1="0" x2="-15" y2="0"/><line x1="15" y1="0" x2="25" y2="0"/><circle r="1.6" fill="#b6f5a4"/>
@@ -131,9 +140,9 @@ select{font:inherit;font-size:15px;min-height:36px;color:#b6f5a4;background:#101
 
   <div class="joy" id="ls" style="left:36px"><div class="k"></div><div class="l">升降 ・ 轉向</div></div>
   <div class="joy" id="rs" style="right:36px"><div class="k"></div><div class="l">前後 ・ 左右</div></div>
-  <button type="button" id="calib">校準<small>把手機拿平穩後按</small></button>
-  <div class="p" id="ammoP" style="left:22px;top:96px;display:none"><small>AMMO 彈藥</small><span id="ammo" style="font-size:16px;color:#f1fbec;letter-spacing:3px"></span></div>
-  <button type="button" id="fire" aria-label="射擊"><svg width="26" height="26" viewBox="-13 -13 26 26" fill="none" stroke="#ffb3a0" stroke-width="1.8" aria-hidden="true"><circle r="7"/><line x1="0" y1="-12" x2="0" y2="-7"/><line x1="0" y1="7" x2="0" y2="12"/><line x1="-12" y1="0" x2="-7" y2="0"/><line x1="7" y1="0" x2="12" y2="0"/></svg><span>射擊</span></button>
+  <button type="button" id="calib"><span data-i="calib" data-f="small">校準</span><small data-i="calibNote">把手機拿平穩後按</small></button>
+  <div class="p" id="ammoP" style="left:22px;top:96px;display:none"><small id="lblAmmo">AMMO 彈藥</small><span id="ammo" style="font-size:16px;color:#f1fbec;letter-spacing:3px"></span></div>
+  <button type="button" id="fire" aria-label="射擊" data-aria="fireAria"><svg width="26" height="26" viewBox="-13 -13 26 26" fill="none" stroke="#ffb3a0" stroke-width="1.8" aria-hidden="true"><circle r="7"/><line x1="0" y1="-12" x2="0" y2="-7"/><line x1="0" y1="7" x2="0" y2="12"/><line x1="-12" y1="0" x2="-7" y2="0"/><line x1="7" y1="0" x2="12" y2="0"/></svg><span data-i="fire" data-f="small">射擊</span></button>
 </div>
 
 <div id="danger"></div>
@@ -142,23 +151,25 @@ select{font:inherit;font-size:15px;min-height:36px;color:#b6f5a4;background:#101
 <div class="ov" id="menu">
   <div class="card">
     <h1>量詞空戰</h1>
-    <div class="sub">¡Dispara al clasificador!　用無人機練習量詞</div>
-      <h2>量詞範圍 / Clasificadores</h2>
+    <div class="sub" data-i="sub" data-f="sub"></div>
+      <h2 data-i="scopeH" data-f="slash"></h2>
       <div class="chips" id="groups"></div>
-      <div class="note">場上有 30 個不重複的量詞，有的在空中、有的在地面。雷達上閃爍的三個紅點裡，有一個是正確的量詞，飛過去射它。20 秒還沒射中，雷達只留正確的那一點，該題只得 50 分。<br>地面有聲調砲和捲舌音大喇叭，停住超過 2 秒比較容易被打中。血量 100：被打中 −10、射錯 −20、答對回 10。</div>
-    <h2>操作 / Control</h2>
+    <h2 data-i="ctrlH" data-f="slash"></h2>
     <div class="chips" id="ctrls"></div>
     <div id="layoutOpts">
-      <h2>哪一手移動？ / ¿Con qué mano te mueves?</h2>
+      <h2 data-i="layoutH" data-f="slash"></h2>
       <div class="chips" id="layouts"></div>
     </div>
-    <div class="opts" id="tiltOpts" style="margin-top:6px"><label><input type="checkbox" id="optInvF">前後反過來</label><label><input type="checkbox" id="optInvR">左右反過來</label></div>
-    <h2>選項 / Opciones</h2>
-    <div class="opts"><label><input type="checkbox" id="optPy">顯示拼音 pinyin</label><label><input type="checkbox" id="optMusic" checked>背景音樂 música</label></div>
+    <div class="opts" id="tiltOpts" style="margin-top:6px"><label><input type="checkbox" id="optInvF"><span data-i="invF" data-f="inline"></span></label><label><input type="checkbox" id="optInvR"><span data-i="invR" data-f="inline"></span></label></div>
+    <h2 data-i="optsH" data-f="slash"></h2>
+    <div class="opts"><label id="pyWrap"><input type="checkbox" id="optPy"><span id="pyLbl"></span></label><label><input type="checkbox" id="optMusic" checked><span data-i="musicL" data-f="inline"></span></label></div>
+    <h2 data-i="setH" data-f="slash"></h2>
+    <div id="setBox"></div>
     <div class="note" id="bankNote"></div>
-    <button type="button" class="go" id="go">出發<small>Despegar</small></button>
-    <div class="note">電腦玩：W S 前後、A D 左右、↑ ↓ 升降、← → 轉向（或 Q E）。射擊：空白鍵或點滑鼠，R 換彈。手機：點「射擊」鈕。</div>
-    <div class="cpr">© 2026 @cadadiaunosminutos_ben_chino ｜ 保留所有權利 / Todos los derechos reservados</div>
+    <button type="button" class="go" id="go" data-i="go" data-f="small"></button>
+    <div class="note" data-i="scopeNote" data-f="note"></div>
+    <div class="note" data-i="keysNote" data-f="note"></div>
+    <div class="cpr" data-i="cprL" data-f="cpr"></div>
   </div>
 </div>
 
@@ -169,26 +180,26 @@ select{font:inherit;font-size:15px;min-height:36px;color:#b6f5a4;background:#101
       <div class="big" id="endS">0</div>
       <div class="sub" id="endC"></div>
       <div class="btns">
-        <button type="button" class="chip on" id="again">再玩一次<small>Jugar de nuevo</small></button>
-        <button type="button" class="chip" id="shareBtn" hidden>分享成績<small>Compartir resultado</small></button>
-        <button type="button" class="chip" id="toMenu">回選單<small>Menú</small></button>
+        <button type="button" class="chip on" id="again" data-i="again" data-f="small"></button>
+        <button type="button" class="chip" id="shareBtn" hidden></button>
+        <button type="button" class="chip" id="toMenu" data-i="toMenu" data-f="small"></button>
       </div>
     </div>
     <div class="endR">
-      <h2>這一局的題目 / Las preguntas</h2>
+      <h2 data-i="listH" data-f="slash"></h2>
       <div id="endList"></div>
     </div>
-    <div class="cpr">© 2026 @cadadiaunosminutos_ben_chino ｜ 保留所有權利 / Todos los derechos reservados</div>
+    <div class="cpr" data-i="cprL" data-f="cpr"></div>
   </div>
 </div>
 
-<div class="ov" id="rotate" hidden><div>請把手機橫放<small>Gira el teléfono en horizontal</small></div></div>
+<div class="ov" id="rotate" hidden><div data-i="rotate" data-f="small"></div></div>
 
 <script type="module">
 import * as THREE from 'three';
 
 /* ---------- 題庫（從 data/*.csv 讀入，不寫在程式裡）---------- */
-let MBANK = [], GROUPS = [], GES = {}, MPY = {}, MPOOL = [];
+let MBANK = [], GROUPS = [], GES = {}, MPY = {}, MPOOL = [], MSIMP = {}, MZY = {};   // MSIMP／MZY：量詞的簡體字、注音
 let bankOK = false, bankErr = '';
 function parseCSV(text){
   if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
@@ -218,17 +229,17 @@ async function loadBank(){
   const warn = [], t = v => (v || '').trim();
   try {
     const [cl, mw] = await Promise.all([loadCSV('data/classifiers.csv'), loadCSV('data/measure-words.csv')]);
-    MPY = {}; MPOOL = [];
-    mw.slice(1).forEach(r => { const m = t(r[0]); if (!m) return; MPY[m] = t(r[1]); if (t(r[2]) === '是') MPOOL.push(m); });
+    MPY = {}; MPOOL = []; MSIMP = {}; MZY = {};
+    mw.slice(1).forEach(r => { const m = t(r[0]); if (!m) return; MPY[m] = t(r[1]); if (t(r[2]) === '是') MPOOL.push(m); MSIMP[m] = t(r[3]) || m; MZY[m] = t(r[4]); });
     MBANK = []; GROUPS = []; GES = {};
     cl.slice(1).forEach((r, i) => {
-      const [g, ges, n, py, es, a, x] = r.map(t);
+      const [g, ges, n, py, es, a, x, ns, en, zy] = r.map(t);
       if (!g || !n || !a){ warn.push(`量詞題庫第 ${i+1} 筆缺資料，已略過`); return; }
       const aa = a.split('/').map(t).filter(Boolean), xx = (x || '').split('/').map(t).filter(Boolean);
       if (MPOOL.filter(m => !aa.includes(m) && !xx.includes(m)).length < 2){ warn.push(`「${n}」可用的干擾項不足 2 個，已略過`); return; }
       aa.forEach(m => { if (!(m in MPY)) warn.push(`量詞「${m}」不在 measure-words.csv，沒有拼音`); });
       if (!GROUPS.includes(g)){ GROUPS.push(g); GES[g] = ges; }
-      MBANK.push({g, n, py, es, a:aa, x:xx});
+      MBANK.push({g, n, py, es, a:aa, x:xx, ns: ns || n, en: en || es, zy});
     });
     if (!MBANK.length) throw new Error('題庫是空的');
     bankOK = true;
@@ -244,9 +255,132 @@ function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a
 const srnd = mulberry(20261027);
 const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
 
+/* ---------- 共用設定（game-kit parts/settings.js：localStorage hanziGames.settings）＋四種介面文字 ---------- */
+const SETTINGS_KEY = 'hanziGames.settings';
+const SET_OPTS = { script:['trad','simp'], lang:['es','en','zh'], phon:['pinyin','zhuyin','both','off'], rate:['slow','normal','fast'] };
+const settings = { script:'trad', lang:'es', phon:'pinyin', rate:'normal' };   // rate（語速）本遊戲不用，但存檔時照原樣保留
+function saveSettings(){
+  try {
+    let cur = {};
+    try { cur = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') || {}; } catch (e) {}
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(Object.assign(cur, { v:1, script:settings.script, lang:settings.lang, phon:settings.phon, rate:settings.rate })));
+  } catch (e) {}
+}
+function readSettings(){
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null'); } catch (e) {}
+  if (saved && typeof saved === 'object'){
+    Object.keys(SET_OPTS).forEach(k => { if (SET_OPTS[k].includes(saved[k])) settings[k] = saved[k]; });
+    return false;
+  }
+  return true;                                   // 沒有存檔：用預設值，並寫進去
+}
+if (readSettings()) saveSettings();
+/* 繁體→簡體（只換字形，用語不換）。對照表由 tools/build_t2s.js 產生，不要手改 */
+/*T2S-BEGIN*/
+const T2S_FROM = '丟並亂併來個偵傳傾內兩別則剛動務勝區啟單嗎國圍圓場塊壓寫專對層師帳帶幾庫彈後從態應戰戲捲換搖擊擋擴擾敗數於時暈暫會桿條槍樂標樣樹機橫檔欄權歸沒測準滾滿灣無爍狀現產畫當疊發盡確種稱穩筆節範簡紀約紅組結給統經綠網線練縮績繞續習聲脈腦與蓋藥蘋號螢衝補裝裡製複見規觸記訪設許詞試話該語誤說調請證讀變貼資較載輕轉迴這連進遊過達遠選還邊鈕鋪錄錯鍵鎖鏡鐘長閃閉開間關雜離難電靜響頁項順須預頭題類顯飛饋駕駛體點';
+const T2S_TO   = '丢并乱并来个侦传倾内两别则刚动务胜区启单吗国围圆场块压写专对层师帐带几库弹后从态应战戏卷换摇击挡扩扰败数于时晕暂会杆条枪乐标样树机横档栏权归没测准滚满湾无烁状现产画当叠发尽确种称稳笔节范简纪约红组结给统经绿网线练缩绩绕续习声脉脑与盖药苹号萤冲补装里制复见规触记访设许词试话该语误说调请证读变贴资较载轻转回这连进游过达远选还边钮铺录错键锁镜钟长闪闭开间关杂离难电静响页项顺须预头题类显飞馈驾驶体点';
+/*T2S-END*/
+const toSimp = str => String(str).replace(/[㐀-鿿]/g, c => { const i = T2S_FROM.indexOf(c); return i < 0 ? c : T2S_TO[i]; });
+const UI = {
+  zh: {
+    sub: '用無人機練習量詞', scopeH: '量詞範圍', ctrlH: '操作', layoutH: '哪一手移動？', optsH: '選項', setH: '設定',
+    scopeNote: '場上有 30 個不重複的量詞，有的在空中、有的在地面。雷達上閃爍的三個紅點裡，有一個是正確的量詞，飛過去射它。20 秒還沒射中，雷達只留正確的那一點，該題只得 50 分。\n地面有聲調砲和捲舌音大喇叭，停住超過 2 秒比較容易被打中。血量 100：被打中 −10、射錯 −20、答對回 10。',
+    keysNote: '電腦玩：W S 前後、A D 左右、↑ ↓ 升降、← → 轉向（或 Q E）。射擊：空白鍵或點滑鼠，R 換彈。手機：點「射擊」鈕。',
+    all: '全部', scopeAll: '全部量詞', ctrlStick: '搖桿', ctrlTilt: '傾斜', right: '右手', left: '左手',
+    invF: '前後反過來', invR: '左右反過來', musicL: '背景音樂',
+    pyLblPinyin: '顯示拼音', pyLblZhuyin: '顯示注音', pyLblBoth: '顯示拼音和注音',
+    setScript: '字體', setLang: '語言', setPhon: '拼音／注音',
+    phonPinyin: '拼音', phonZhuyin: '注音', phonBoth: '兩者', phonOff: '關閉', zhOnly: '只有中文',
+    go: '出發', menuBtn: '選單', cprL: '保留所有權利',
+    score: '得分', hudOk: '答對', hudHint: '提示中', ammoL: '彈藥', altL: '高度', spdL: '速度',
+    jVT: '升降 ・ 轉向', jFS: '前後 ・ 左右', jTV: '轉向 ・ 升降', calib: '校準', calibNote: '把手機拿平穩後按', fire: '射擊',
+    hpAria: '血量', radarAria: '雷達', fireAria: '射擊',
+    fbOk: (p, h) => `答對了！ +${p}${h ? '（有用提示）' : ''}`, fbBad: '射錯了', fbDead: '血量歸零',
+    fbShot: m => `你射的是「${m}」`, fbRight: f => `正確是 ${f}`,
+    endWin: '任務完成！', endLose: '任務失敗', endC: (c, t, sc) => `答對 ${c} / ${t}　　${sc}`,
+    again: '再玩一次', shareL: '分享成績', shareCopied: '已複製，可以貼給朋友', shareFailed: '複製失敗', toMenu: '回選單', listH: '這一局的題目',
+    noteNone: '沒有作答', noteHint: '有用提示', noteMore: a => '也可以說：' + a.join('、'),
+    rotate: '請把手機橫放',
+    tWall: '撞到岩壁了，繞過去！', tCalib: '已校準', tNoTilt: '這台裝置不能用傾斜，改用搖桿', tNoSensor: '沒偵測到傾斜感應，改用搖桿',
+    bankLoading: '題庫載入中…', bankWarn: w => '題庫提醒：' + w.join('；'),
+    bankFail: e => `題庫載入失敗：${e}。請用網址（GitHub Pages）開啟，直接點兩下 html 檔讀不到題庫。`,
+    shareMsg: s => `我在量詞空戰（¡Dispara al clasificador!）得了 ${s} 分！你能超越我嗎？`
+  },
+  es: {
+    sub: '¡Dispara al clasificador!', scopeH: 'Clasificadores', ctrlH: 'Control', layoutH: '¿Con qué mano te mueves?', optsH: 'Opciones', setH: 'Ajustes',
+    scopeNote: 'Hay 30 clasificadores distintos en el campo, unos en el aire y otros en tierra. De los tres puntos rojos que parpadean en el radar, uno es el clasificador correcto: vuela hasta él y dispáralo. Si en 20 segundos no lo has logrado, el radar deja solo el punto correcto y esa pregunta vale 50 puntos.\nEn tierra hay cañones de tonos y bocinas de sonidos retroflejos: si te quedas quieto más de 2 segundos es más fácil que te alcancen. Salud 100: si te alcanzan −10, si fallas −20, si aciertas recuperas 10.',
+    keysNote: 'En computadora: W S adelante/atrás, A D izquierda/derecha, ↑ ↓ subir/bajar, ← → girar (o Q E). Disparar: barra espaciadora o clic; R recarga. En celular: toca el botón «Disparar».',
+    all: 'Todos', scopeAll: 'Todos los clasificadores', ctrlStick: 'Joystick', ctrlTilt: 'Inclinar', right: 'Derecha', left: 'Izquierda',
+    invF: 'Invertir adelante/atrás', invR: 'Invertir izquierda/derecha', musicL: 'música',
+    pyLblPinyin: 'pinyin', pyLblZhuyin: 'zhuyin', pyLblBoth: 'pinyin y zhuyin',
+    setScript: 'Caracteres', setLang: 'Idioma', setPhon: 'Pronunciación',
+    phonPinyin: 'Pinyin', phonZhuyin: 'Zhuyin', phonBoth: 'Ambos', phonOff: 'Nada',
+    go: 'Despegar', menuBtn: 'Menú', cprL: 'Todos los derechos reservados',
+    jVT: 'Subir/bajar ・ Girar', jFS: 'Adelante/atrás ・ Lados', jTV: 'Girar ・ Subir/bajar', calib: 'Calibrar', fire: 'Disparar',
+    fbOk: (p, h) => `¡Correcto! +${p}${h ? ' (con pista)' : ''}`, fbBad: '¡Fallaste!', fbDead: 'Salud agotada',
+    fbShot: m => `Disparaste «${m}»`, fbRight: f => `Correcto: ${f}`,
+    endWin: '¡Misión cumplida!', endLose: 'Misión fallida', endC: (c, t, sc) => `Aciertos ${c} / ${t}　　${sc}`,
+    again: 'Jugar de nuevo', shareL: 'Compartir resultado', shareCopied: 'Copiado, ¡pégalo a un amigo!', shareFailed: 'No se pudo copiar', toMenu: 'Menú', listH: 'Las preguntas',
+    noteNone: 'Sin responder', noteHint: 'Con pista', noteMore: a => 'También se puede decir: ' + a.join(', '),
+    rotate: 'Gira el teléfono en horizontal',
+    tWall: '¡Chocaste con la roca, rodéala!', tCalib: 'Calibrado', tNoTilt: 'Este dispositivo no admite inclinación; se usa el joystick', tNoSensor: 'No se detectó el sensor de inclinación; se usa el joystick',
+    bankLoading: 'Cargando preguntas…',
+    bankFail: e => `No se pudo cargar el banco de preguntas: ${e}. Ábrelo con la dirección web (GitHub Pages); abrir el archivo html directamente no puede leer los datos.`,
+    shareMsg: s => `¡Saqué ${s} puntos en 量詞空戰 (¡Dispara al clasificador!)! ¿Puedes superarme?`
+  },
+  en: {
+    sub: 'Shoot the measure word!', scopeH: 'Measure words', ctrlH: 'Controls', layoutH: 'Which hand moves?', optsH: 'Options', setH: 'Settings',
+    scopeNote: 'There are 30 different measure words on the field, some in the air and some on the ground. Of the three flashing red dots on the radar, one is the correct measure word: fly to it and shoot it. If you have not hit it after 20 seconds, the radar keeps only the correct dot and that question is worth 50 points.\nOn the ground there are tone cannons and retroflex loudspeakers; staying still for more than 2 seconds makes you easier to hit. Health 100: hit −10, wrong shot −20, correct answer +10.',
+    keysNote: 'On a computer: W S forward/back, A D left/right, ↑ ↓ up/down, ← → turn (or Q E). Fire: space bar or click; R reloads. On a phone: tap the "Fire" button.',
+    all: 'All', scopeAll: 'All measure words', ctrlStick: 'Joystick', ctrlTilt: 'Tilt', right: 'Right', left: 'Left',
+    invF: 'Invert forward/back', invR: 'Invert left/right', musicL: 'music',
+    pyLblPinyin: 'pinyin', pyLblZhuyin: 'zhuyin', pyLblBoth: 'pinyin and zhuyin',
+    setScript: 'Characters', setLang: 'Language', setPhon: 'Pronunciation',
+    phonPinyin: 'Pinyin', phonZhuyin: 'Zhuyin', phonBoth: 'Both', phonOff: 'Off',
+    go: 'Take off', menuBtn: 'Menu', cprL: 'All rights reserved',
+    jVT: 'Up/down ・ Turn', jFS: 'Fwd/back ・ Side', jTV: 'Turn ・ Up/down', calib: 'Calibrate', fire: 'Fire',
+    fbOk: (p, h) => `Correct! +${p}${h ? ' (used hint)' : ''}`, fbBad: 'Wrong shot', fbDead: 'Out of health',
+    fbShot: m => `You shot “${m}”`, fbRight: f => `Correct: ${f}`,
+    endWin: 'Mission complete!', endLose: 'Mission failed', endC: (c, t, sc) => `Correct ${c} / ${t}　　${sc}`,
+    again: 'Play again', shareL: 'Share score', shareCopied: 'Copied — paste it to a friend!', shareFailed: 'Copy failed', toMenu: 'Menu', listH: 'This round’s questions',
+    noteNone: 'No answer', noteHint: 'Used hint', noteMore: a => 'Also correct: ' + a.join(', '),
+    rotate: 'Rotate your phone to landscape',
+    tWall: 'You hit the rock wall — go around!', tCalib: 'Calibrated', tNoTilt: 'Tilt is not available on this device; using the joystick', tNoSensor: 'No tilt sensor detected; using the joystick',
+    bankLoading: 'Loading questions…',
+    bankFail: e => `Could not load the question bank: ${e}. Open the game from its web address (GitHub Pages); opening the html file directly cannot read the data.`,
+    shareMsg: s => `I scored ${s} points in 量詞空戰 (Shoot the measure word!)! Can you beat me?`
+  }
+};
+const GEN = { '動物':'Animals', '物品':'Objects', '交通':'Transport', '食物':'Food and drinks', '自然與其他':'Nature and others' };   // 分類的英文名（西文名在 CSV）
+const isBi = () => settings.lang !== 'zh';
+const S = str => settings.script === 'simp' ? toSimp(str) : str;                      // 中文文字依字體轉簡體
+const fnv = (v, a) => typeof v === 'function' ? v(...a) : v;
+const tz = (key, ...a) => S(fnv(UI.zh[key], a));                                      // 中文（跟著字體）
+const tf = (key, ...a) => settings.lang === 'zh' ? '' : (key in UI[settings.lang] ? fnv(UI[settings.lang][key], a) : '');   // 外文（跟著語言；只有中文＝空字串）
+const tbi = (key, ...a) => { const f = tf(key, ...a); return f ? tz(key, ...a) + ' / ' + f : tz(key, ...a); };
+function lineNodes(text){ const out = []; String(text).split('\n').forEach((l, i) => { if (i) out.push(document.createElement('br')); out.push(document.createTextNode(l)); }); return out; }
+function fillEl(el){                                                                   // data-i＝文字代號；data-f＝排法
+  const k = el.dataset.i, f = el.dataset.f || '', zh = tz(k), fl = tf(k);
+  if (f === 'small'){ el.textContent = zh; if (fl){ const s = document.createElement('small'); s.textContent = fl; el.appendChild(s); } }
+  else if (f === 'note'){ el.replaceChildren(...lineNodes(zh)); if (fl){ const d = document.createElement('div'); d.className = 'fl'; d.replaceChildren(...lineNodes(fl)); el.appendChild(d); } }
+  else if (f === 'sub'){ el.textContent = fl ? fl + '　' + zh : zh; }
+  else if (f === 'slash'){ el.textContent = fl ? zh + ' / ' + fl : zh; }
+  else if (f === 'inline'){ el.textContent = fl ? zh + ' ' + fl : zh; }
+  else if (f === 'cpr'){ el.textContent = '© 2026 @cadadiaunosminutos_ben_chino ｜ ' + (fl ? zh + ' / ' + fl : zh); }
+  else el.textContent = zh;
+}
+/* 題目文字：內部一律用繁體當代號；畫面上依字體顯示 */
+const nz = it => settings.script === 'simp' ? (it.ns || it.n) : it.n;                 // 名詞
+const mz = m => settings.script === 'simp' ? (MSIMP[m] || m) : m;                     // 量詞
+const meaning = it => settings.lang === 'zh' ? '' : (settings.lang === 'en' ? (it.en || it.es) : it.es);
+function phText(py, zy){ return settings.phon === 'pinyin' ? (py || '') : settings.phon === 'zhuyin' ? (zy || '') : settings.phon === 'both' ? [py, zy].filter(Boolean).join('\n') : ''; }
+
+
 const cfg = {group:'all', ctrl:'stick', layout:'drone', pinyin:false, music:true, invF:false, invR:false};
 function itemPool(){ return MBANK.filter(it => cfg.group === 'all' || it.g === cfg.group); }
-function scopeLabel(){ return cfg.group === 'all' ? '全部量詞' : cfg.group; }
+function groupFl(g){ return settings.lang === 'en' ? (GEN[g] || GES[g] || '') : settings.lang === 'es' ? (GES[g] || '') : ''; }
+function scopeNames(){ return cfg.group === 'all' ? [tz('scopeAll'), tf('scopeAll')] : [S(cfg.group), groupFl(cfg.group)]; }
 
 /* ---------- 3D 場景 ---------- */
 const renderer = new THREE.WebGLRenderer({canvas:$('c'), antialias:true});
@@ -397,7 +531,7 @@ function collideWalls(now){
     const fx = -Math.sin(D.yaw), fz = -Math.cos(D.yaw), rx = Math.cos(D.yaw), rz = -Math.sin(D.yaw);
     let wx = fx*D.vf + rx*D.vs, wz = fz*D.vf + rz*D.vs; const vn = wx*nx + wz*nz;
     if (vn < 0){ wx -= vn*nx; wz -= vn*nz; D.vf = wx*fx + wz*fz; D.vs = wx*rx + wz*rz; }
-    if (now - lastWallMsg > 2500){ lastWallMsg = now; beep(110, 0.12, 'sawtooth', 0.04); try{ toast('撞到岩壁了，繞過去！'); }catch(e){} }
+    if (now - lastWallMsg > 2500){ lastWallMsg = now; beep(110, 0.12, 'sawtooth', 0.04); try{ toastK('tWall'); }catch(e){} }
   }
 }
 
@@ -705,8 +839,13 @@ function targetTex(m){
   g.beginPath(); g.arc(256,256,214,0,Math.PI*2); g.lineWidth = 4; g.stroke();
   g.beginPath(); g.arc(256,256,176,0,Math.PI*2); g.lineWidth = 2; g.stroke();
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.font = `700 250px ${FAM}`; g.fillStyle = '#f3fbff'; g.fillText(m, 256, cfg.pinyin ? 226 : 262);
-  if (cfg.pinyin){ g.font = `700 64px ${FAM}`; g.fillStyle = '#bfeeff'; g.fillText(MPY[m] || '', 256, 412); }
+  const showPh = cfg.pinyin && settings.phon !== 'off', two = showPh && settings.phon === 'both';
+  g.font = `700 ${two ? 220 : 250}px ${FAM}`; g.fillStyle = '#f3fbff'; g.fillText(mz(m), 256, two ? 196 : showPh ? 226 : 262);
+  if (showPh){
+    g.fillStyle = '#bfeeff';
+    if (two){ g.font = `700 54px ${FAM}`; g.fillText(MPY[m] || '', 256, 372); g.fillText(MZY[m] || '', 256, 436); }
+    else { g.font = `700 64px ${FAM}`; g.fillText(settings.phon === 'zhuyin' ? (MZY[m] || '') : (MPY[m] || ''), 256, 412); }
+  }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 function clearTargets(){
@@ -854,14 +993,14 @@ function judgeShot(t){
 }
 function resolveHit(t, ok){
   const rec = results[results.length-1]; if (rec){ rec.st = ok ? 'ok' : 'bad'; rec.shot = t.m; rec.hint = hintUsed; }
-  const full = target.a.map(m => `一${m}${target.n}`).join('／');
+  const full = target.a.map(m => `一${mz(m)}${nz(target)}`).join('／');
   if (ok){
     const pts = hintUsed ? 50 : 100;
     score += pts; correct++; fbLose = false; clearRing(); hp = Math.min(HP_MAX, hp + HEAL);
-    feedback(true, `答對了！ +${pts}${hintUsed ? '（有用提示）' : ''}`, `${full}　${target.es}`);
+    feedback(true, tz('fbOk', pts, hintUsed), `${full}　${meaning(target)}`.trim(), tf('fbOk', pts, hintUsed));
   } else {
     hp = Math.max(0, hp - WRONG_DMG); fbLose = hp <= 0;
-    feedback(false, '射錯了', `你射的是「${t.m}」　　正確是 ${full}`);
+    feedback(false, tz('fbBad'), `${tz('fbShot', mz(t.m))}　　${tz('fbRight', full)}`, tf('fbBad'), isBi() ? `${tf('fbShot', mz(t.m))}　　${tf('fbRight', full)}` : '');
     showRing();
   }
   shootPrompt(true);
@@ -1071,7 +1210,7 @@ function fireGun(g){
 function hurt(now){
   hp = Math.max(0, hp - AA_DMG); hurtUntil = now + 350; hudStats();
   noise(0.3, 0.12, 1800, 150); tone(200, 55, 0.3, 'sawtooth', 0.07);
-  if (hp <= 0){ state = 'fb'; fbLose = true; fbUntil = now + 1800; stopWarn(); clearShells(); feedback(false, '血量歸零'); }
+  if (hp <= 0){ state = 'fb'; fbLose = true; fbUntil = now + 1800; stopWarn(); clearShells(); feedback(false, tz('fbDead'), '', tf('fbDead')); }
 }
 function updateAA(dt, now){
   if (state === 'play' || state === 'fb') stillT = Math.hypot(D.vf, D.vs, D.vy) < STILL_V ? stillT + dt : 0;
@@ -1145,7 +1284,7 @@ function onOrient(e){
   if (cfg.invF) f = -f; if (cfg.invR) s = -s;
   tilt.f = f; tilt.r = s;
 }
-$('calib').addEventListener('click', () => { if (tilt.raw) tilt.base = {...tilt.raw}; toast('已校準'); });
+$('calib').addEventListener('click', () => { if (tilt.raw) tilt.base = {...tilt.raw}; toastK('tCalib'); });
 async function enableTilt(){
   if (typeof DeviceOrientationEvent === 'undefined') return false;
   if (typeof DeviceOrientationEvent.requestPermission === 'function'){
@@ -1153,17 +1292,20 @@ async function enableTilt(){
   }
   tilt.on = true; tilt.got = false; tilt.base = null;
   addEventListener('deviceorientation', onOrient);
-  setTimeout(() => { if (cfg.ctrl === 'tilt' && !tilt.got){ toast('沒偵測到傾斜感應，改用搖桿'); cfg.ctrl = 'stick'; applyCtrlUI(); } }, 2500);
+  setTimeout(() => { if (cfg.ctrl === 'tilt' && !tilt.got){ toastK('tNoSensor'); cfg.ctrl = 'stick'; applyCtrlUI(); } }, 2500);
   return true;
 }
 // 哪一手移動：drone（右手，預設）左＝升降・轉向、右＝前後・左右；game（左手）左右對調。傾斜模式一律照 drone
 const LAYOUT_KEY = 'dron.layout';
 try { if (localStorage.getItem(LAYOUT_KEY) === 'game') cfg.layout = 'game'; } catch (e) {}
 const swapped = () => cfg.ctrl === 'stick' && cfg.layout === 'game';
+function setJoyLabel(el, key){
+  const l = el.querySelector('.l'); l.textContent = tz(key);
+  if (isBi()){ const sm = document.createElement('small'); sm.textContent = tf(key); l.appendChild(sm); }
+}
 function applyCtrlUI(){
   const t = cfg.ctrl === 'tilt';
-  $('ls').querySelector('.l').textContent = swapped() ? '前後 ・ 左右' : '升降 ・ 轉向';
-  $('rs').querySelector('.l').textContent = swapped() ? '轉向 ・ 升降' : '前後 ・ 左右';
+  setJoyLabel($('ls'), swapped() ? 'jFS' : 'jVT'); setJoyLabel($('rs'), swapped() ? 'jTV' : 'jFS');
   $('rs').style.display = t ? 'none' : 'block';
   $('calib').style.display = t ? 'flex' : 'none';
   if (!t){ tilt.f = tilt.r = 0; }
@@ -1183,7 +1325,7 @@ function lifeHTML(){                                    // 血條
 function hudStats(){
   $('sc').textContent = String(score).padStart(4,'0'); lifeHTML();
   $('pm').textContent = `MISSION ${String(Math.min(round,TOTAL)).padStart(2,'0')} / ${TOTAL}`;
-  $('pc').textContent = `答對 ${correct}`;
+  $('pc').textContent = `${tz('hudOk')} ${correct}`;
 }
 /* 拼音切成一個字一段（題庫的拼音是整個詞連著寫）：非字首的音節不能用 a o e 開頭（那種要寫隔音符號 '），空格和 ' 一定是分界 */
 const PY_SYL = /^(?:(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?(?:iang|iong|uang|ueng|ang|eng|ing|ong|iao|ian|uai|uan|ai|ei|ao|ou|an|en|er|in|un|ia|ie|iu|ua|uo|ui|ue|a|o|e|i|u))$/;
@@ -1210,31 +1352,38 @@ function wordParts(zh, py){                                     // [拼音, 字]
 }
 // 「一」依後面量詞的聲調變調（照 GoodTeacher）：一、二、三聲前念 yì；四聲和「個」前念 yí
 function yiPinyin(m){ return m !== '個' && /[āáǎēéěīíǐōóǒūúǔǖǘǚ]/.test(MPY[m] || '') ? 'yì' : 'yí'; }
-function showRuby(parts){                                       // parts：[拼音, 字, 樣式]
-  $('pz').replaceChildren(...parts.map(([py, ch, cls]) => {
+function yiZhuyin(m){ return yiPinyin(m) === 'yí' ? 'ㄧˊ' : 'ㄧˋ'; }
+function nounParts(it){                                         // [拼音, 注音, 字] 一字一組（字跟著字體）；切不出來就整個詞一組
+  const word = nz(it), chars = [...word], pp = splitPinyin(it.py, chars.length), zz = (it.zy || '').split(/\s+/).filter(Boolean);
+  if (pp && (zz.length === chars.length || !zz.length)) return chars.map((c, i) => [pp[i], zz[i] || '', c]);
+  return [[it.py, it.zy || '', word]];
+}
+function showRuby(parts){                                       // parts：[拼音, 注音, 字, 樣式]
+  $('pz').className = settings.phon === 'both' ? 'two' : settings.phon === 'off' ? 'off' : '';
+  $('pz').replaceChildren(...parts.map(([py, zy, ch, cls]) => {
     const box = document.createElement('span'); box.className = 'rb' + (cls ? ' ' + cls : '');
-    const t = document.createElement('span'); t.className = 'rt'; t.textContent = py || '';
+    const t = document.createElement('span'); t.className = 'rt'; t.textContent = phText(py, zy);
     const c = document.createElement('span'); c.className = 'rc'; c.textContent = ch;
     box.append(t, c); return box;
   }));
 }
 // 射擊題目：一＋量詞空格＋名詞。量詞的拼音一直顯示；filled＝作答後把正確的量詞填進空格
 function shootPrompt(filled){
-  const noun = wordParts(target.n, target.py);
-  showRuby([[yiPinyin(curAns), '一'], [MPY[curAns] || '', filled ? curAns : '', filled ? 'blank filled' : 'blank'], ...noun]);
+  showRuby([[yiPinyin(curAns), yiZhuyin(curAns), '一'], [MPY[curAns] || '', MZY[curAns] || '', filled ? mz(curAns) : '', filled ? 'blank filled' : 'blank'], ...nounParts(target)]);
 }
 function setPrompt(){
   shootPrompt(false);
-  $('ps').textContent = target.es;
+  $('ps').textContent = meaning(target);
 }
 function nextRound(){
   round++;
   if (round > TOTAL){ endGame(true); return; }
   startShootRound();
 }
-function feedback(ok, msg, sub){
+function feedback(ok, msg, sub, msg2, sub2){          // msg／sub＝中文；msg2／sub2＝外文（只有中文時是空字串）
   const el = $('fb'); el.className = 'show ' + (ok ? 'good' : 'bad');
-  el.innerHTML = msg + (sub ? `<small>${sub}</small>` : '');
+  el.replaceChildren(document.createTextNode(msg + (msg2 ? '　' + msg2 : '')));
+  for (const t of [sub, sub2]) if (t){ const sm = document.createElement('small'); sm.textContent = t; el.appendChild(sm); }
 }
 function resetDrone(){ turnT = 0; turnDir = 0; Object.assign(D, {x:0, y:12, z:6, yaw:0, vf:0, vs:0, vy:0, pitch:0, roll:0}); }
 function startGame(){
@@ -1249,29 +1398,35 @@ function startGame(){
 function renderEndList(){
   const el = $('endList'); el.replaceChildren();
   const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-  const ruby = (py, ch, cls) => { const r = mk('ruby', cls); r.append(ch); r.appendChild(mk('rt', null, py || '')); return r; };
+  const ruby = (py, zy, ch, cls) => { const r = mk('span', 'eb' + (cls ? ' ' + cls : '')); r.append(mk('span', 'rt', phText(py, zy)), mk('span', 'rc', ch)); return r; };
   for (const r of results){
-    const row = mk('div', 'qr ' + r.st), tx = mk('div', 'tx'), ph = mk('div', 'ph');
+    const row = mk('div', 'qr ' + r.st), tx = mk('div', 'tx'), ph = mk('div', 'ph' + (settings.phon === 'both' ? ' two' : settings.phon === 'off' ? ' off' : ''));
     row.appendChild(mk('div', 'mk', r.st === 'ok' ? '✓' : r.st === 'bad' ? '✗' : '–'));
-    ph.append(ruby(yiPinyin(r.ans), '一'), ruby(MPY[r.ans], r.ans, 'ans'));
-    for (const [py, ch] of wordParts(r.it.n, r.it.py)) ph.appendChild(ruby(py, ch));
+    ph.append(ruby(yiPinyin(r.ans), yiZhuyin(r.ans), '一'), ruby(MPY[r.ans], MZY[r.ans], mz(r.ans), 'ans'));
+    for (const [py, zy, ch] of nounParts(r.it)) ph.appendChild(ruby(py, zy, ch));
     tx.appendChild(ph);
-    tx.appendChild(mk('div', 'es', r.it.es));
+    if (meaning(r.it)) tx.appendChild(mk('div', 'es', meaning(r.it)));
     const more = r.it.a.filter(m => m !== r.ans);
     const notes = [];
-    if (r.st === 'bad') notes.push(`你射的是「${r.shot}」`);
-    if (r.st === 'none') notes.push('沒有作答');
-    if (r.st === 'ok' && r.hint) notes.push('有用提示');
-    if (more.length) notes.push('也可以說：' + more.map(m => `一${m}${r.it.n}`).join('、'));
+    if (r.st === 'bad') notes.push(tbi('fbShot', mz(r.shot)));
+    if (r.st === 'none') notes.push(tbi('noteNone'));
+    if (r.st === 'ok' && r.hint) notes.push(tbi('noteHint'));
+    if (more.length) notes.push(tbi('noteMore', more.map(m => `一${mz(m)}${nz(r.it)}`)));
     if (notes.length) tx.appendChild(mk('div', 'nt', notes.join('　')));
     row.appendChild(tx); el.appendChild(row);
   }
 }
+let endWin = false;
+function renderEndHead(){                                       // 結算畫面的標題與答對數（換語言時重畫）
+  const k = endWin ? 'endWin' : 'endLose', t = $('endT'), c = $('endC'), sc = scopeNames();
+  t.textContent = tz(k); if (isBi()){ const sm = document.createElement('small'); sm.textContent = tf(k); t.appendChild(sm); }
+  $('endS').textContent = String(score);
+  c.textContent = tz('endC', correct, TOTAL, sc[0]);
+  if (isBi()){ const sm = document.createElement('small'); sm.textContent = tf('endC', correct, TOTAL, sc[1] || sc[0]); c.appendChild(sm); }
+}
 function endGame(win){
   state = 'end'; bgmStop(); jingleStart(win); clearTargets(); $('fb').className = '';
-  $('endT').textContent = win ? '任務完成！' : '任務失敗';
-  $('endS').textContent = String(score);
-  $('endC').textContent = `答對 ${correct} / ${TOTAL}　　${scopeLabel()}`;
+  endWin = win; renderEndHead();
   renderEndList();
   $('end').hidden = false; $('endCard').scrollTop = 0; $('endList').parentNode.scrollTop = 0;
   $('shareBtn').hidden = !(score > 0); setShareLabel('share');   // 分享成績：0 分不顯示
@@ -1335,7 +1490,7 @@ function update(dt, now){
     $('alt').textContent = `${Math.round(D.y)} m`;
     $('spd').textContent = `${Math.round(Math.hypot(D.vf, D.vs, D.vy)*3.6)} km/h`;
     $('hd').textContent = headingText();
-    if (state === 'play') $('pc').textContent = `答對 ${correct} ・ ${hintUsed ? '提示中' : Math.max(0, Math.ceil(HINT_AFTER - qT)) + ' s'}`;
+    if (state === 'play') $('pc').textContent = `${tz('hudOk')} ${correct} ・ ${hintUsed ? tz('hudHint') : Math.max(0, Math.ceil(HINT_AFTER - qT)) + ' s'}`;
     const s = Math.floor(playT); $('tm').textContent = `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
   }
 }
@@ -1357,24 +1512,28 @@ function resize(){
 addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 200));
 
 let toastT = 0;
+function toastK(k){ toast(isBi() ? tz(k) + '\n' + tf(k) : tz(k)); }
 function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2400); }
 
 /* ---------- 選單 ---------- */
 const ctrlBox = $('ctrls'), grpBox = $('groups');
-function mkChip(box, v, zh, es, fn){
+function mkChip(box, v, zh, fl, fn){
   const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.v = v;
-  b.innerHTML = `${zh}<small>${es || ''}</small>`; b.onclick = fn; box.appendChild(b);
+  b.textContent = zh; if (fl){ const sm = document.createElement('small'); sm.textContent = fl; b.appendChild(sm); }
+  b.onclick = fn; box.appendChild(b);
 }
-[['stick','搖桿','Joystick'],['tilt','傾斜','Inclinar']].forEach(([v,zh,es]) => mkChip(ctrlBox, v, zh, es, () => { cfg.ctrl = v; refreshMenu(); }));
-[['drone','右手','Derecha'],['game','左手','Izquierda']].forEach(([v,zh,es]) => mkChip($('layouts'), v, zh, es, () => {
-  cfg.layout = v; try { localStorage.setItem(LAYOUT_KEY, v); } catch (e) {} refreshMenu();
-}));
-function buildDataMenu(){
-  grpBox.innerHTML = '';
-  mkChip(grpBox, 'all', '全部', 'Todos', () => { cfg.group = 'all'; refreshMenu(); });
-  GROUPS.forEach(k => mkChip(grpBox, k, k, GES[k], () => { cfg.group = k; refreshMenu(); }));
-  refreshMenu();
+function buildChips(){                                           // 依目前字體、語言重畫選單裡所有按鈕
+  ctrlBox.replaceChildren(); $('layouts').replaceChildren(); grpBox.replaceChildren();
+  [['stick','ctrlStick'],['tilt','ctrlTilt']].forEach(([v,k]) => mkChip(ctrlBox, v, tz(k), tf(k), () => { cfg.ctrl = v; refreshMenu(); }));
+  [['drone','right'],['game','left']].forEach(([v,k]) => mkChip($('layouts'), v, tz(k), tf(k), () => {
+    cfg.layout = v; try { localStorage.setItem(LAYOUT_KEY, v); } catch (e) {} refreshMenu();
+  }));
+  if (bankOK){
+    mkChip(grpBox, 'all', tz('all'), tf('all'), () => { cfg.group = 'all'; refreshMenu(); });
+    GROUPS.forEach(k => mkChip(grpBox, k, S(k), groupFl(k), () => { cfg.group = k; refreshMenu(); }));
+  }
 }
+function buildDataMenu(){ buildChips(); refreshMenu(); }
 function refreshMenu(){
   ctrlBox.querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.v === cfg.ctrl));
   grpBox.querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.v === cfg.group));
@@ -1382,6 +1541,48 @@ function refreshMenu(){
   $('layouts').querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.v === cfg.layout));
   $('layoutOpts').style.display = cfg.ctrl === 'stick' ? 'block' : 'none';
 }
+/* 設定（字體、語言、拼音／注音）：跟其他遊戲同一份 hanziGames.settings；一改立刻生效 */
+const SET_DEFS = [
+  { key:'script', label:'setScript', opts:[['trad', () => '繁體'], ['simp', () => '简体']] },
+  { key:'lang',   label:'setLang',   opts:[['es', () => '中文＋Español'], ['en', () => '中文＋English'], ['zh', () => tz('zhOnly')]] },
+  { key:'phon',   label:'setPhon',   opts:[['pinyin', 'phonPinyin'], ['zhuyin', 'phonZhuyin'], ['both', 'phonBoth'], ['off', 'phonOff']] }
+];
+function renderSettings(){
+  const box = $('setBox'); box.replaceChildren();
+  SET_DEFS.forEach(def => {
+    const wrap = document.createElement('div'); wrap.className = 'setRow'; box.appendChild(wrap);
+    const h = document.createElement('h2'); h.dataset.i = def.label; h.dataset.f = 'slash'; fillEl(h); wrap.appendChild(h);
+    const row = document.createElement('div'); row.className = 'chips'; row.dataset.key = def.key;
+    def.opts.forEach(([v, txt]) => {
+      const typed = typeof txt === 'string';
+      mkChip(row, v, typed ? tz(txt) : txt(), typed ? tf(txt) : '', () => changeSetting(def.key, v));
+      if (settings[def.key] === v) row.lastChild.classList.add('on');
+    });
+    wrap.appendChild(row);
+  });
+}
+function changeSetting(key, value){
+  if (settings[key] === value) return;
+  settings[key] = value; saveSettings(); applyAll();
+}
+let bankMsgFn = null;
+function setBankMsg(fn){ bankMsgFn = fn; $('bankNote').textContent = fn(); }
+function applyAll(){                                             // 把目前設定套用到整個畫面
+  document.documentElement.lang = settings.script === 'simp' ? 'zh-Hans' : 'zh-Hant';
+  document.querySelectorAll('[data-i]').forEach(el => { if (!el.closest('#setBox')) fillEl(el); });
+  document.querySelectorAll('[data-aria]').forEach(el => el.setAttribute('aria-label', tz(el.dataset.aria)));
+  const pk = { pinyin:'pyLblPinyin', zhuyin:'pyLblZhuyin', both:'pyLblBoth' }[settings.phon];
+  $('pyWrap').style.display = pk ? 'flex' : 'none';                      // 關閉拼音注音時，圓圈上的「顯示拼音」也一起收起來
+  if (pk){ const f = tf(pk); $('pyLbl').textContent = f ? tz(pk) + ' ' + f : tz(pk); }
+  $('lblSc').textContent = tz('score');
+  $('lblAmmo').textContent = 'AMMO ' + tz('ammoL'); $('lblAlt').textContent = 'ALT ' + tz('altL'); $('lblSpd').textContent = 'SPD ' + tz('spdL');
+  buildChips(); renderSettings(); refreshMenu(); applyCtrlUI();
+  if (bankMsgFn) $('bankNote').textContent = bankMsgFn();
+  if (!$('end').hidden){ renderEndHead(); renderEndList(); setShareLabel(shareKey); }
+  if (target && state !== 'menu'){ hudStats(); setPrompt(); }
+}
+// 別的分頁（其他遊戲）改了共用設定 → 這裡跟著更新
+addEventListener('storage', e => { if (e.key !== SETTINGS_KEY) return; readSettings(); applyAll(); });
 function applyModeUI(){
   $('fire').style.display = 'flex';
   $('ammoP').style.display = 'block';
@@ -1389,16 +1590,16 @@ function applyModeUI(){
   $('hdBox').style.display = 'none';             // 方向併進雷達的 N
   $('spdBox').style.top = '62px';
 }
-refreshMenu();
+applyAll();
 
 $('go').onclick = async () => {
   if (!bankOK) return;
-  cfg.pinyin = $('optPy').checked; cfg.music = $('optMusic').checked;
+  cfg.pinyin = $('optPy').checked && settings.phon !== 'off'; cfg.music = $('optMusic').checked;
   if (cfg.music) try { ac(); } catch (e) {}   // 在點擊當下啟動聲音（下面要等傾斜授權時，手機才不會擋音樂）
   cfg.invF = $('optInvF').checked; cfg.invR = $('optInvR').checked;
   if (cfg.ctrl === 'tilt'){
     const ok = await enableTilt();
-    if (!ok){ cfg.ctrl = 'stick'; toast('這台裝置不能用傾斜，改用搖桿'); }
+    if (!ok){ cfg.ctrl = 'stick'; toastK('tNoTilt'); }
   }
   applyCtrlUI(); applyModeUI(); $('menu').hidden = true; $('end').hidden = true;
   startGame();
@@ -1430,10 +1631,11 @@ const HGShare = (() => {
 })();
 /* SHARE-END */
 const SHARE_URL = 'https://wangchiapin.github.io/dron-clasificadores/?ref=share';   // 公開頁＋分享記號
-const SHARE_LABEL = { share: ['分享成績', 'Compartir resultado'], copied: ['已複製，可以貼給朋友', 'Copiado, ¡pégalo a un amigo!'], failed: ['複製失敗', 'No se pudo copiar'] };
-function setShareLabel(k){ const b = $('shareBtn'); b.textContent = SHARE_LABEL[k][0]; const s = document.createElement('small'); s.textContent = SHARE_LABEL[k][1]; b.appendChild(s); }
-function shareMessage(){   // 這款遊戲沒有暱稱與語言設定：一句話固定用西文＋遊戲中文名
-  return '¡Saqué ' + score + ' puntos en 量詞空戰 (¡Dispara al clasificador!)! ¿Puedes superarme?';
+const SHARE_KEY = { share: 'shareL', copied: 'shareCopied', failed: 'shareFailed' };
+let shareKey = 'share';
+function setShareLabel(k){ shareKey = k; const b = $('shareBtn'), key = SHARE_KEY[k]; b.textContent = tz(key); if (isBi()){ const s = document.createElement('small'); s.textContent = tf(key); b.appendChild(s); } }
+function shareMessage(){   // 一句話的語言跟著語言設定（西／英／只有中文繁簡）
+  return isBi() ? tf('shareMsg', score) : tz('shareMsg', score);
 }
 let shareBusy = false, shareTimer = 0;
 $('shareBtn').onclick = async () => {
@@ -1448,13 +1650,13 @@ $('shareBtn').onclick = async () => {
 (async () => { try { await document.fonts.load('700 100px "Noto Sans TC"', '蘋果香蕉'); } catch (e) {} })();
 resize(); applyCtrlUI(); applyModeUI(); lifeHTML();
 requestAnimationFrame(frame);
-$('go').disabled = true; $('bankNote').textContent = '題庫載入中…';
+$('go').disabled = true; setBankMsg(() => tbi('bankLoading'));
 loadBank().then(warn => {
   if (bankOK){
     buildDataMenu(); $('go').disabled = false;
-    $('bankNote').textContent = warn.length ? '題庫提醒：' + warn.join('；') : '';
+    setBankMsg(() => warn.length ? tz('bankWarn', warn) : '');
   } else {
-    $('bankNote').textContent = `題庫載入失敗：${bankErr}。請用網址（GitHub Pages）開啟，直接點兩下 html 檔讀不到題庫。`;
+    setBankMsg(() => tbi('bankFail', bankErr));
   }
 });
 </script>

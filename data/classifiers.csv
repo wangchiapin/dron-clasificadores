@@ -1,101 +1,101 @@
-﻿分類,分類西文,名詞,拼音,西文,正確量詞,不可當干擾項
-動物,Animales,貓,māo,gato,隻,
-動物,Animales,狗,gǒu,perro,隻,條
-動物,Animales,鳥,niǎo,pájaro,隻,
-動物,Animales,魚,yú,pez,條,隻
-動物,Animales,馬,mǎ,caballo,匹,隻/條/頭
-動物,Animales,兔子,tùzi,conejo,隻,
-動物,Animales,蛇,shé,serpiente,條,隻
-動物,Animales,牛,niú,vaca,頭,隻/條
-動物,Animales,老虎,lǎohǔ,tigre,隻/頭,
-動物,Animales,豬,zhū,cerdo,隻,頭
-動物,Animales,蝴蝶,húdié,mariposa,隻,
-物品,Objetos,書,shū,libro,本,部
-物品,Objetos,紙,zhǐ,papel,張,
-物品,Objetos,桌子,zhuōzi,mesa,張,個
-物品,Objetos,衣服,yīfú,ropa,件,
-物品,Objetos,褲子,kùzi,pantalones,條,件
-物品,Objetos,雨傘,yǔsǎn,paraguas,把,支
-物品,Objetos,鞋子,xiézi,zapatos,雙,隻
-物品,Objetos,眼鏡,yǎnjìng,gafas,副,
-物品,Objetos,帽子,màozi,sombrero,頂,個
-物品,Objetos,筆,bǐ,bolígrafo,支/枝,
-物品,Objetos,電腦,diànnǎo,computadora,台,部/個
-物品,Objetos,門,mén,puerta,扇/道,個
-物品,Objetos,信,xìn,carta,封,張
-物品,Objetos,筆記本,bǐjìběn,cuaderno,本,個
-物品,Objetos,照片,zhàopiàn,foto,張,
-物品,Objetos,手機,shǒujī,celular,支/部,台/個
-物品,Objetos,手錶,shǒubiǎo,reloj,支,隻/塊/個
-物品,Objetos,椅子,yǐzi,silla,張,把/個
-物品,Objetos,刀子,dāozi,cuchillo,把,支
-物品,Objetos,襪子,wàzi,calcetines,雙,隻
-物品,Objetos,手套,shǒutào,guantes,雙,副/隻
-物品,Objetos,牙刷,yáshuā,cepillo de dientes,支,把
-物品,Objetos,地圖,dìtú,mapa,張,份
-物品,Objetos,票,piào,boleto,張,
-物品,Objetos,床,chuáng,cama,張,個
-物品,Objetos,鑰匙,yàoshi,llave,把/支,
-物品,Objetos,剪刀,jiǎndāo,tijeras,把,支
-物品,Objetos,毛巾,máojīn,toalla,條,塊
-物品,Objetos,裙子,qúnzi,falda,條/件,
-物品,Objetos,外套,wàitào,chaqueta,件,
-物品,Objetos,行李,xínglǐ,equipaje,件,個
-物品,Objetos,冰箱,bīngxiāng,refrigerador,台,個
-物品,Objetos,電視,diànshì,televisión,台,個/部
-物品,Objetos,鏡子,jìngzi,espejo,面,個/塊/片
-物品,Objetos,燈,dēng,lámpara,盞,個
-物品,Objetos,報紙,bàozhǐ,periódico,份/張,
-交通,Transporte,車,chē,carro,輛,台/部
-交通,Transporte,飛機,fēijī,avión,架,台
-交通,Transporte,船,chuán,barco,艘,隻/條
-交通,Transporte,腳踏車,jiǎotàchē,bicicleta,輛/台,部
-交通,Transporte,摩托車,mótuōchē,motocicleta,輛/台,部
-交通,Transporte,直升機,zhíshēngjī,helicóptero,架,台
-食物,Comida y bebida,咖啡,kāfēi,café,杯,瓶
-食物,Comida y bebida,水,shuǐ,agua,瓶,杯/碗
-食物,Comida y bebida,飯,fàn,arroz,碗,份
-食物,Comida y bebida,蛋糕,dàngāo,pastel,塊/片,個
-食物,Comida y bebida,牛奶,niúnǎi,leche,杯,瓶
-食物,Comida y bebida,啤酒,píjiǔ,cerveza,瓶,杯
-食物,Comida y bebida,蘋果,píngguǒ,manzana,顆,個
-食物,Comida y bebida,雞蛋,jīdàn,huevo,顆,個
-食物,Comida y bebida,麵包,miànbāo,pan,個,塊/片/條
-食物,Comida y bebida,披薩,pīsà,pizza,片,塊/個/份
-食物,Comida y bebida,香蕉,xiāngjiāo,plátano,根,條
-食物,Comida y bebida,湯,tāng,sopa,碗,道/份
-食物,Comida y bebida,麵,miàn,fideos,碗,份
-食物,Comida y bebida,茶,chá,té,杯,瓶
-食物,Comida y bebida,可樂,kělè,cola,瓶,杯
-食物,Comida y bebida,橘子,júzi,mandarina,顆,個
-食物,Comida y bebida,起司,qǐsī,queso,片,塊
-食物,Comida y bebida,黃瓜,huánggua,pepino,條,根
-自然與其他,Naturaleza y otros,樹,shù,árbol,棵,
-自然與其他,Naturaleza y otros,花,huā,flor,朵,支/把/棵
-自然與其他,Naturaleza y otros,山,shān,montaña,座,
-自然與其他,Naturaleza y otros,房子,fángzi,casa,間,座/所
-自然與其他,Naturaleza y otros,河,hé,río,條,道
-自然與其他,Naturaleza y otros,電影,diànyǐng,película,部/場,
-自然與其他,Naturaleza y otros,歌,gē,canción,首,支
-自然與其他,Naturaleza y otros,人,rén,persona,個,
-自然與其他,Naturaleza y otros,星星,xīngxing,estrella,顆,個
-自然與其他,Naturaleza y otros,草,cǎo,pasto,根,棵/片/把
-自然與其他,Naturaleza y otros,雲,yún,nube,朵/片,塊
-自然與其他,Naturaleza y otros,太陽,tàiyáng,sol,個,顆
-自然與其他,Naturaleza y otros,學校,xuéxiào,escuela,所,間/個
-自然與其他,Naturaleza y otros,橋,qiáo,puente,座,個/條
-自然與其他,Naturaleza y otros,路,lù,camino,條,
-自然與其他,Naturaleza y otros,問題,wèntí,pregunta,個,道
-自然與其他,Naturaleza y otros,夢,mèng,sueño,個/場,
-自然與其他,Naturaleza y otros,彩虹,cǎihóng,arcoíris,道,條
-自然與其他,Naturaleza y otros,閃電,shǎndiàn,relámpago,道,
-自然與其他,Naturaleza y otros,湖,hú,lago,座,個/片/面
-自然與其他,Naturaleza y otros,城市,chéngshì,ciudad,座,個
-自然與其他,Naturaleza y otros,醫院,yīyuàn,hospital,家,間/所/座/個
-自然與其他,Naturaleza y otros,餐廳,cāntīng,restaurante,家,間/個
-自然與其他,Naturaleza y otros,房間,fángjiān,habitación,間,個
-自然與其他,Naturaleza y otros,老師,lǎoshī,profesor,位,個
-自然與其他,Naturaleza y otros,客人,kèrén,invitado,位,個
-自然與其他,Naturaleza y otros,新聞,xīnwén,noticia,則/條,
-自然與其他,Naturaleza y otros,比賽,bǐsài,competencia,場,個
-自然與其他,Naturaleza y otros,考試,kǎoshì,examen,場,個
+﻿分類,分類西文,名詞,拼音,西文,正確量詞,不可當干擾項,簡體名詞,英文,注音
+動物,Animales,貓,māo,gato,隻,,猫,cat,ㄇㄠ
+動物,Animales,狗,gǒu,perro,隻,條,狗,dog,ㄍㄡˇ
+動物,Animales,鳥,niǎo,pájaro,隻,,鸟,bird,ㄋㄧㄠˇ
+動物,Animales,魚,yú,pez,條,隻,鱼,fish,ㄩˊ
+動物,Animales,馬,mǎ,caballo,匹,隻/條/頭,马,horse,ㄇㄚˇ
+動物,Animales,兔子,tùzi,conejo,隻,,兔子,rabbit,ㄊㄨˋ ˙ㄗ
+動物,Animales,蛇,shé,serpiente,條,隻,蛇,snake,ㄕㄜˊ
+動物,Animales,牛,niú,vaca,頭,隻/條,牛,cow,ㄋㄧㄡˊ
+動物,Animales,老虎,lǎohǔ,tigre,隻/頭,,老虎,tiger,ㄌㄠˇ ㄏㄨˇ
+動物,Animales,豬,zhū,cerdo,隻,頭,猪,pig,ㄓㄨ
+動物,Animales,蝴蝶,húdié,mariposa,隻,,蝴蝶,butterfly,ㄏㄨˊ ㄉㄧㄝˊ
+物品,Objetos,書,shū,libro,本,部,书,book,ㄕㄨ
+物品,Objetos,紙,zhǐ,papel,張,,纸,paper,ㄓˇ
+物品,Objetos,桌子,zhuōzi,mesa,張,個,桌子,table,ㄓㄨㄛ ˙ㄗ
+物品,Objetos,衣服,yīfú,ropa,件,,衣服,clothes,ㄧ ㄈㄨˊ
+物品,Objetos,褲子,kùzi,pantalones,條,件,裤子,pants,ㄎㄨˋ ˙ㄗ
+物品,Objetos,雨傘,yǔsǎn,paraguas,把,支,雨伞,umbrella,ㄩˇ ㄙㄢˇ
+物品,Objetos,鞋子,xiézi,zapatos,雙,隻,鞋子,shoes,ㄒㄧㄝˊ ˙ㄗ
+物品,Objetos,眼鏡,yǎnjìng,gafas,副,,眼镜,glasses,ㄧㄢˇ ㄐㄧㄥˋ
+物品,Objetos,帽子,màozi,sombrero,頂,個,帽子,hat,ㄇㄠˋ ˙ㄗ
+物品,Objetos,筆,bǐ,bolígrafo,支/枝,,笔,pen,ㄅㄧˇ
+物品,Objetos,電腦,diànnǎo,computadora,台,部/個,电脑,computer,ㄉㄧㄢˋ ㄋㄠˇ
+物品,Objetos,門,mén,puerta,扇/道,個,门,door,ㄇㄣˊ
+物品,Objetos,信,xìn,carta,封,張,信,letter,ㄒㄧㄣˋ
+物品,Objetos,筆記本,bǐjìběn,cuaderno,本,個,笔记本,notebook,ㄅㄧˇ ㄐㄧˋ ㄅㄣˇ
+物品,Objetos,照片,zhàopiàn,foto,張,,照片,photo,ㄓㄠˋ ㄆㄧㄢˋ
+物品,Objetos,手機,shǒujī,celular,支/部,台/個,手机,phone,ㄕㄡˇ ㄐㄧ
+物品,Objetos,手錶,shǒubiǎo,reloj,支,隻/塊/個,手表,watch,ㄕㄡˇ ㄅㄧㄠˇ
+物品,Objetos,椅子,yǐzi,silla,張,把/個,椅子,chair,ㄧˇ ˙ㄗ
+物品,Objetos,刀子,dāozi,cuchillo,把,支,刀子,knife,ㄉㄠ ˙ㄗ
+物品,Objetos,襪子,wàzi,calcetines,雙,隻,袜子,socks,ㄨㄚˋ ˙ㄗ
+物品,Objetos,手套,shǒutào,guantes,雙,副/隻,手套,gloves,ㄕㄡˇ ㄊㄠˋ
+物品,Objetos,牙刷,yáshuā,cepillo de dientes,支,把,牙刷,toothbrush,ㄧㄚˊ ㄕㄨㄚ
+物品,Objetos,地圖,dìtú,mapa,張,份,地图,map,ㄉㄧˋ ㄊㄨˊ
+物品,Objetos,票,piào,boleto,張,,票,ticket,ㄆㄧㄠˋ
+物品,Objetos,床,chuáng,cama,張,個,床,bed,ㄔㄨㄤˊ
+物品,Objetos,鑰匙,yàoshi,llave,把/支,,钥匙,key,ㄧㄠˋ ˙ㄕ
+物品,Objetos,剪刀,jiǎndāo,tijeras,把,支,剪刀,scissors,ㄐㄧㄢˇ ㄉㄠ
+物品,Objetos,毛巾,máojīn,toalla,條,塊,毛巾,towel,ㄇㄠˊ ㄐㄧㄣ
+物品,Objetos,裙子,qúnzi,falda,條/件,,裙子,skirt,ㄑㄩㄣˊ ˙ㄗ
+物品,Objetos,外套,wàitào,chaqueta,件,,外套,jacket,ㄨㄞˋ ㄊㄠˋ
+物品,Objetos,行李,xínglǐ,equipaje,件,個,行李,luggage,ㄒㄧㄥˊ ㄌㄧˇ
+物品,Objetos,冰箱,bīngxiāng,refrigerador,台,個,冰箱,fridge,ㄅㄧㄥ ㄒㄧㄤ
+物品,Objetos,電視,diànshì,televisión,台,個/部,电视,TV,ㄉㄧㄢˋ ㄕˋ
+物品,Objetos,鏡子,jìngzi,espejo,面,個/塊/片,镜子,mirror,ㄐㄧㄥˋ ˙ㄗ
+物品,Objetos,燈,dēng,lámpara,盞,個,灯,lamp,ㄉㄥ
+物品,Objetos,報紙,bàozhǐ,periódico,份/張,,报纸,newspaper,ㄅㄠˋ ㄓˇ
+交通,Transporte,車,chē,carro,輛,台/部,车,car,ㄔㄜ
+交通,Transporte,飛機,fēijī,avión,架,台,飞机,airplane,ㄈㄟ ㄐㄧ
+交通,Transporte,船,chuán,barco,艘,隻/條,船,boat,ㄔㄨㄢˊ
+交通,Transporte,腳踏車,jiǎotàchē,bicicleta,輛/台,部,脚踏车,bicycle,ㄐㄧㄠˇ ㄊㄚˋ ㄔㄜ
+交通,Transporte,摩托車,mótuōchē,motocicleta,輛/台,部,摩托车,motorcycle,ㄇㄛˊ ㄊㄨㄛ ㄔㄜ
+交通,Transporte,直升機,zhíshēngjī,helicóptero,架,台,直升机,helicopter,ㄓˊ ㄕㄥ ㄐㄧ
+食物,Comida y bebida,咖啡,kāfēi,café,杯,瓶,咖啡,coffee,ㄎㄚ ㄈㄟ
+食物,Comida y bebida,水,shuǐ,agua,瓶,杯/碗,水,water,ㄕㄨㄟˇ
+食物,Comida y bebida,飯,fàn,arroz,碗,份,饭,rice,ㄈㄢˋ
+食物,Comida y bebida,蛋糕,dàngāo,pastel,塊/片,個,蛋糕,cake,ㄉㄢˋ ㄍㄠ
+食物,Comida y bebida,牛奶,niúnǎi,leche,杯,瓶,牛奶,milk,ㄋㄧㄡˊ ㄋㄞˇ
+食物,Comida y bebida,啤酒,píjiǔ,cerveza,瓶,杯,啤酒,beer,ㄆㄧˊ ㄐㄧㄡˇ
+食物,Comida y bebida,蘋果,píngguǒ,manzana,顆,個,苹果,apple,ㄆㄧㄥˊ ㄍㄨㄛˇ
+食物,Comida y bebida,雞蛋,jīdàn,huevo,顆,個,鸡蛋,egg,ㄐㄧ ㄉㄢˋ
+食物,Comida y bebida,麵包,miànbāo,pan,個,塊/片/條,面包,bread,ㄇㄧㄢˋ ㄅㄠ
+食物,Comida y bebida,披薩,pīsà,pizza,片,塊/個/份,披萨,pizza,ㄆㄧ ㄙㄚˋ
+食物,Comida y bebida,香蕉,xiāngjiāo,plátano,根,條,香蕉,banana,ㄒㄧㄤ ㄐㄧㄠ
+食物,Comida y bebida,湯,tāng,sopa,碗,道/份,汤,soup,ㄊㄤ
+食物,Comida y bebida,麵,miàn,fideos,碗,份,面,noodles,ㄇㄧㄢˋ
+食物,Comida y bebida,茶,chá,té,杯,瓶,茶,tea,ㄔㄚˊ
+食物,Comida y bebida,可樂,kělè,cola,瓶,杯,可乐,cola,ㄎㄜˇ ㄌㄜˋ
+食物,Comida y bebida,橘子,júzi,mandarina,顆,個,橘子,mandarin orange,ㄐㄩˊ ˙ㄗ
+食物,Comida y bebida,起司,qǐsī,queso,片,塊,起司,cheese,ㄑㄧˇ ㄙ
+食物,Comida y bebida,黃瓜,huánggua,pepino,條,根,黄瓜,cucumber,ㄏㄨㄤˊ ˙ㄍㄨㄚ
+自然與其他,Naturaleza y otros,樹,shù,árbol,棵,,树,tree,ㄕㄨˋ
+自然與其他,Naturaleza y otros,花,huā,flor,朵,支/把/棵,花,flower,ㄏㄨㄚ
+自然與其他,Naturaleza y otros,山,shān,montaña,座,,山,mountain,ㄕㄢ
+自然與其他,Naturaleza y otros,房子,fángzi,casa,間,座/所,房子,house,ㄈㄤˊ ˙ㄗ
+自然與其他,Naturaleza y otros,河,hé,río,條,道,河,river,ㄏㄜˊ
+自然與其他,Naturaleza y otros,電影,diànyǐng,película,部/場,,电影,movie,ㄉㄧㄢˋ ㄧㄥˇ
+自然與其他,Naturaleza y otros,歌,gē,canción,首,支,歌,song,ㄍㄜ
+自然與其他,Naturaleza y otros,人,rén,persona,個,,人,person,ㄖㄣˊ
+自然與其他,Naturaleza y otros,星星,xīngxing,estrella,顆,個,星星,star,ㄒㄧㄥ ˙ㄒㄧㄥ
+自然與其他,Naturaleza y otros,草,cǎo,pasto,根,棵/片/把,草,grass,ㄘㄠˇ
+自然與其他,Naturaleza y otros,雲,yún,nube,朵/片,塊,云,cloud,ㄩㄣˊ
+自然與其他,Naturaleza y otros,太陽,tàiyáng,sol,個,顆,太阳,sun,ㄊㄞˋ ㄧㄤˊ
+自然與其他,Naturaleza y otros,學校,xuéxiào,escuela,所,間/個,学校,school,ㄒㄩㄝˊ ㄒㄧㄠˋ
+自然與其他,Naturaleza y otros,橋,qiáo,puente,座,個/條,桥,bridge,ㄑㄧㄠˊ
+自然與其他,Naturaleza y otros,路,lù,camino,條,,路,road,ㄌㄨˋ
+自然與其他,Naturaleza y otros,問題,wèntí,pregunta,個,道,问题,question,ㄨㄣˋ ㄊㄧˊ
+自然與其他,Naturaleza y otros,夢,mèng,sueño,個/場,,梦,dream,ㄇㄥˋ
+自然與其他,Naturaleza y otros,彩虹,cǎihóng,arcoíris,道,條,彩虹,rainbow,ㄘㄞˇ ㄏㄨㄥˊ
+自然與其他,Naturaleza y otros,閃電,shǎndiàn,relámpago,道,,闪电,lightning,ㄕㄢˇ ㄉㄧㄢˋ
+自然與其他,Naturaleza y otros,湖,hú,lago,座,個/片/面,湖,lake,ㄏㄨˊ
+自然與其他,Naturaleza y otros,城市,chéngshì,ciudad,座,個,城市,city,ㄔㄥˊ ㄕˋ
+自然與其他,Naturaleza y otros,醫院,yīyuàn,hospital,家,間/所/座/個,医院,hospital,ㄧ ㄩㄢˋ
+自然與其他,Naturaleza y otros,餐廳,cāntīng,restaurante,家,間/個,餐厅,restaurant,ㄘㄢ ㄊㄧㄥ
+自然與其他,Naturaleza y otros,房間,fángjiān,habitación,間,個,房间,room,ㄈㄤˊ ㄐㄧㄢ
+自然與其他,Naturaleza y otros,老師,lǎoshī,profesor,位,個,老师,teacher,ㄌㄠˇ ㄕ
+自然與其他,Naturaleza y otros,客人,kèrén,invitado,位,個,客人,guest,ㄎㄜˋ ㄖㄣˊ
+自然與其他,Naturaleza y otros,新聞,xīnwén,noticia,則/條,,新闻,news,ㄒㄧㄣ ㄨㄣˊ
+自然與其他,Naturaleza y otros,比賽,bǐsài,competencia,場,個,比赛,competition,ㄅㄧˇ ㄙㄞˋ
+自然與其他,Naturaleza y otros,考試,kǎoshì,examen,場,個,考试,exam,ㄎㄠˇ ㄕˋ
