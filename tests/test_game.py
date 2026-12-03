@@ -11,7 +11,7 @@ SRC = open(os.path.join(HERE, '..', 'index.html'), encoding='utf-8').read()
 MARK = '/* ---------- 開始 ---------- */'
 assert SRC.count(MARK) == 1
 HOOK = ("window.__dron={get state(){return state},get round(){return round},get score(){return score},"
-        "get correct(){return correct},get target(){return target},get curAns(){return curAns},get targets(){return targets},get qs(){return qs},"
+        "get correct(){return correct},get fastRounds(){return fastRounds},setRound(v){round=v},setMotion,startShootRound,updateMove,moveOK,MOVE_N,get radarPicks(){return radarPicks},get target(){return target},get curAns(){return curAns},get targets(){return targets},get qs(){return qs},"
         "get qT(){return qT},setQT(v){qT=v},get ammo(){return ammo},get reloadAt(){return reloadAt},get hintUsed(){return hintUsed},"
         "get playT(){return playT},D,cfg,tilt,get results(){return results},renderEndList,"
         "get MBANK(){return MBANK},get MPOOL(){return MPOOL},get GROUPS(){return GROUPS},"
@@ -69,7 +69,7 @@ def wait_state(pg, st, ms=8000):
 
 def aim_at(pg, idx_expr):
     """把無人機放到目標前 30 公尺、同高度、正對著它（試 8 個方向，找沒被岩壁擋住的）"""
-    return J(pg, """const t=J.targets.find(x=>x.m===a&&!x.dead)||J.targets.find(x=>x.m===a);if(!t)return null;const P=t.obj.position;
+    return J(pg, """J.targets.forEach(x=>{x.vx=0;x.vz=0});const t=J.targets.find(x=>x.m===a&&!x.dead)||J.targets.find(x=>x.m===a);if(!t)return null;const P=t.obj.position;
       for(let k=0;k<16;k++){const ang=k*Math.PI/8;const dx=P.x+Math.cos(ang)*30,dz=P.z+Math.sin(ang)*30;
         if(J.lineBlocked(dx,dz,P.x,P.z))continue;
         const D=J.D;D.x=dx;D.z=dz;D.y=P.y;D.vf=D.vs=D.vy=0;D.yaw=Math.atan2(P.x-dx,P.z-dz)+Math.PI;
@@ -79,6 +79,7 @@ def aim_at(pg, idx_expr):
 
 def fire(pg, hit=True):
     """開火。打中時等到畫面出現回饋（子彈飛行用遊戲內時間，測試瀏覽器畫面慢時要等久一點）"""
+    pg.evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r))))")   # 等遊戲多畫幾格，鏡頭才會轉到剛才瞄準的方向
     pg.keyboard.press('Space')
     if hit: pg.wait_for_function("document.getElementById('fb').classList.contains('show')", timeout=15000)
     pg.wait_for_timeout(150)
@@ -860,5 +861,49 @@ with sync_playwright() as p:
                     problems.append((sc, lg, ph, errs[:1], g))
                 b.close()
     R.check(not problems, '24 種組合（字體 2 × 語言 3 × 拼音注音 4）都正常；題目框底最低 %d：%s' % (worst, problems[:2]))
+
+# ───── 16) 最後 4 題圓圈會移動 ─────
+import math
+with sync_playwright() as p:
+    b, pg, errs = page(p)
+    # 每場隨機選 1～2 個「快」的題目，只會落在最後 4 題（7～10）
+    fr = J(pg, "const o=[];for(let i=0;i<60;i++){J.buildArena();o.push([...J.fastRounds])}return o")
+    R.check(all(1 <= len(x) <= 2 and set(x) <= {7, 8, 9, 10} and len(set(x)) == len(x) for x in fr) and {len(x) for x in fr} == {1, 2}, '60 場：快速題一場 1～2 題、只在第 7～10 題（有時 1 題、有時 2 題）')
+    # 前 6 題：圓圈不動
+    start(pg, 'shoot')
+    J(pg, "J.setRound(6);J.startShootRound()")
+    p0 = J(pg, "return J.targets.map(t=>[t.obj.position.x,t.obj.position.z,t.vx,t.vz])")
+    pg.wait_for_timeout(1500)
+    p1 = J(pg, "return J.targets.map(t=>[t.obj.position.x,t.obj.position.z])")
+    R.check(all(a[2] == 0 and a[3] == 0 for a in p0) and all(abs(a[0] - c[0]) < 1e-6 and abs(a[1] - c[1]) < 1e-6 for a, c in zip(p0, p1)), '第 6 題以前：圓圈不動')
+    # 第 7～10 題：移動，速度分三種
+    bad = []; summary = []
+    for rd in (7, 8, 9, 10):
+        for rep in range(6):
+            J(pg, "J.buildArena()")
+            J(pg, "J.setRound(%d);J.startShootRound()" % rd)
+            info = J(pg, "const pk=J.radarPicks;return {fast:J.fastRounds.includes(%d),picks:pk.length,v:J.targets.map(t=>({p:pk.includes(t),s:Math.hypot(t.vx,t.vz),a:Math.atan2(t.vz,t.vx),d:t.dead}))}" % rd)
+            ps = [x for x in info['v'] if x['p'] and not x['d']]; os_ = [x for x in info['v'] if not x['p'] and not x['d']]
+            lo, hi = (18, 26) if info['fast'] else (4.5, 7)
+            if not (len(ps) == 3 and all(lo <= x['s'] <= hi for x in ps) and all(2.5 <= x['s'] <= 4 for x in os_)): bad.append((rd, info['fast'], [round(x['s'], 1) for x in ps]))
+            if len({round(x['s'], 3) for x in ps}) < 3 or len({round(x['a'], 3) for x in ps}) < 3: bad.append((rd, '三個紅點速度或方向相同'))
+            summary.append(info['fast'])
+    R.check(not bad, '第 7～10 題：其他圓圈 2.5～4 m/s；紅點目標 4.5～7 m/s（快速題 18～26，逼近玩家上限 28）、三個速度方向都不同：%s' % bad[:3])
+    R.check(True in summary and False in summary, '快速題與一般移動題都有出現')
+    # 移動中的圓圈留在場地內、不進岩壁／樹／河／陡坡
+    J(pg, "J.buildArena();J.setRound(8);J.startShootRound();J.targets.forEach(t=>{const s=Math.hypot(t.vx,t.vz)||1;const k=24/s;t.vx*=k;t.vz*=k})")
+    res = J(pg, """let out=[],A=J.ARENA_R||260;
+      for(let i=0;i<4000;i++){J.updateMove(0.05);
+        if(i%50===0)for(const t of J.targets){const p=t.obj.position;if(Math.hypot(p.x,p.z)>A||J.wallDist(p.x,p.z)<8||(t.gnd&&J.groundH(p.x,p.z)<-0.5)||p.y<J.groundH(p.x,p.z)+6)out.push([t.m,t.gnd,Math.round(p.x),Math.round(p.z)])}}
+      return {bad:out.slice(0,3),moved:J.targets.filter(t=>Math.hypot(t.vx,t.vz)>0).length}""")
+    R.check(not res['bad'] and res['moved'] >= 25, '以 24 m/s 模擬 200 秒：圓圈沒有出場地、沒進岩壁、地面的沒下水、空中的沒鑽進山丘：%s' % res)
+    # 雷達上的紅點跟著圓圈移動
+    start(pg, 'shoot'); J(pg, "J.buildArena();J.setRound(9);J.startShootRound()"); J(pg, "J.D.vf=0;J.D.vs=0")
+    d0 = pg.evaluate("[...document.querySelectorAll('#rdDots > g')].map(g=>g.getAttribute('transform'))")
+    pg.wait_for_timeout(2500)
+    d1 = pg.evaluate("[...document.querySelectorAll('#rdDots > g')].map(g=>g.getAttribute('transform'))")
+    R.check(len(d0) == 3 and sum(a != c for a, c in zip(d0, d1)) >= 2, '雷達紅點跟著圓圈動：%s → %s' % (d0, d1))
+    R.check(not errs, '沒有網頁錯誤 %s' % errs)
+    b.close()
 
 print('FAILS', R.fails); sys.exit(1 if R.fails else 0)

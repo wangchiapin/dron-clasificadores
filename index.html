@@ -254,6 +254,8 @@ async function loadBank(){
 }
 
 const TOTAL = 10;
+const MOVE_N = 4;                 // 最後 4 題的量詞圓圈會慢慢移動
+let fastRounds = [];              // 移動的題目裡，隨機 1～2 題：三個紅點目標快到逼近玩家的速度
 const $ = id => document.getElementById(id);
 const UP = new THREE.Vector3(0,1,0);
 const clamp = (v,a=-1,b=1) => Math.max(a, Math.min(b, v));
@@ -284,8 +286,8 @@ function readSettings(){
 if (readSettings()) saveSettings();
 /* 繁體→簡體（只換字形，用語不換）。對照表由 tools/build_t2s.js 產生，不要手改 */
 /*T2S-BEGIN*/
-const T2S_FROM = '丟並亂併來個偵傳傾內兩別則剛動務勝區啟單嗎國圓場塊壓寫專對層師帳帶幾庫彈後從態應戰戲捲換搖擊擋擴擾敗數於時暈暫會桿條槍樂標樣樹機橫檔欄權歸沒測準滾滿灣無爍狀現產畫當疊發盡確種稱穩筆節簡紀約紅組結給統經綠網線練縮績繞續習聲脈腦與蓋藥蘋號螢衝補裝裡製複見規觸記訪設許詞試話該語誤說調請證讀變貼資較載輕轉迴這連進遊過達遠選還邊鈕鋪錄錯鍵鎖鏡鐘長閃閉開間關隨雜離難電靜響頁項順須預頭題類顯飛饋駕駛體點';
-const T2S_TO   = '丢并乱并来个侦传倾内两别则刚动务胜区启单吗国圆场块压写专对层师帐带几库弹后从态应战戏卷换摇击挡扩扰败数于时晕暂会杆条枪乐标样树机横档栏权归没测准滚满湾无烁状现产画当叠发尽确种称稳笔节简纪约红组结给统经绿网线练缩绩绕续习声脉脑与盖药苹号萤冲补装里制复见规触记访设许词试话该语误说调请证读变贴资较载轻转回这连进游过达远选还边钮铺录错键锁镜钟长闪闭开间关随杂离难电静响页项顺须预头题类显飞馈驾驶体点';
+const T2S_FROM = '丟並亂併來個偵傳傾內兩別則剛動務勝區啟單嗎國圓場塊壓寫專對層師帳帶幾庫彈後從態應戰戲捲換搖擊擋擴擾敗數於時暈暫會桿條槍樂標樣樹機橫檔欄權歸沒測準滾滿灣無爍狀現產畫當疊發盡確種稱穩筆節簡紀約紅組結給統經綠網線練縮績繞續習聲脈腦與蓋藥蘋號螢衝補裝裡製複見規觸記訪設許詞試話該語誤說調請證讀變貼資較載輕轉迴這連進遊過達遠選還邊鈕鋪錄錯鍵鎖鏡鐘鑽長閃閉開間關隨雜離難電靜響頁項順須預頭題類顯飄飛饋駕駛體點';
+const T2S_TO   = '丢并乱并来个侦传倾内两别则刚动务胜区启单吗国圆场块压写专对层师帐带几库弹后从态应战戏卷换摇击挡扩扰败数于时晕暂会杆条枪乐标样树机横档栏权归没测准滚满湾无烁状现产画当叠发尽确种称稳笔节简纪约红组结给统经绿网线练缩绩绕续习声脉脑与盖药苹号萤冲补装里制复见规触记访设许词试话该语误说调请证读变贴资较载轻转回这连进游过达远选还边钮铺录错键锁镜钟钻长闪闭开间关随杂离难电静响页项顺须预头题类显飘飞馈驾驶体点';
 /*T2S-END*/
 const toSimp = str => String(str).replace(/[㐀-鿿]/g, c => { const i = T2S_FROM.indexOf(c); return i < 0 ? c : T2S_TO[i]; });
 const UI = {
@@ -895,6 +897,7 @@ function buildArena(){
   clearTargets();
   placeGuns();
   const {qs: q, field} = pickArena(); qs = q;
+  fastRounds = shuffle(Array.from({length: MOVE_N}, (_, i) => TOTAL - MOVE_N + 1 + i)).slice(0, 1 + (Math.random() < 0.5 ? 1 : 0));
   const types = shuffle(field.map((_, i) => i % 2 === 0));   // true = 立在地面
   const pts = []; let guard = 0;
   while (pts.length < field.length && guard < 20000){
@@ -920,7 +923,7 @@ function makeTarget(m, p){
   obj.position.set(p.x, p.y, p.z); scene.add(obj);
   let pole = null;
   if (p.gnd){ pole = new THREE.Mesh(poleGeo, poleMat); pole.position.set(p.x, p.gy + 0.75, p.z); scene.add(pole); }
-  targets.push({obj, m, pole, gnd:p.gnd});
+  targets.push({obj, m, pole, gnd:p.gnd, vx:0, vz:0});
 }
 // 這題的正確答案已經被打掉了（前面的題打過同一個量詞）：在離無人機有點距離的新位置重新放一個
 function respawnTarget(m){
@@ -1018,10 +1021,49 @@ function startShootRound(){
   results.push({it:q.it, ans:q.ans, st:'none', shot:'', hint:false});   // 結算畫面要列出每一題
   if (!targets.some(x => x.m === curAns && !x.dead)) respawnTarget(curAns);
   ammo = MAG; reloadAt = 0; updateAmmo();
-  qT = 0; hintUsed = false; pickRadar();
+  qT = 0; hintUsed = false; pickRadar(); setMotion();
   state = 'play'; hudStats(); setPrompt();
 }
+/* ---------- 移動的量詞圓圈（最後 4 題）：其他圓圈慢慢飄；三個紅點目標各自快一點、方向不同；
+   隨機 1～2 題，紅點目標快到逼近玩家的速度（玩家前進上限 28 m/s）。答錯照樣扣血，不放水 ---------- */
+const MOVE_SLOW = [2.5, 4], MOVE_RADAR = [4.5, 7], MOVE_FAST = [18, 26];
+function setMotion(){
+  for (const t of targets){ t.vx = 0; t.vz = 0; }
+  if (round <= TOTAL - MOVE_N) return;
+  const fast = fastRounds.includes(round), rnd = ([a, b]) => a + Math.random()*(b - a);
+  for (const t of targets){
+    if (t.dead) continue;
+    const sp = rnd(radarPicks.includes(t) ? (fast ? MOVE_FAST : MOVE_RADAR) : MOVE_SLOW), a = Math.random()*Math.PI*2;
+    t.vx = Math.cos(a)*sp; t.vz = Math.sin(a)*sp;
+  }
+}
+function moveOK(x, z, gnd){                                     // 圓圈不進岩壁、樹、房子、河、陡坡，也不出場地
+  if (Math.hypot(x, z) > ARENA_R - 10 || wallDist(x, z) < 16) return false;
+  if (!gnd) return true;
+  const h = groundH(x, z);
+  return !(nearScenery(x, z) || h < -0.2 || nearGun(x, z, 30) || Math.abs(groundH(x+5, z) - h) > 3 || Math.abs(groundH(x, z+5) - h) > 3);
+}
+function updateMove(dt){
+  for (const t of targets){
+    if (t.dead || (!t.vx && !t.vz)) continue;
+    const p = t.obj.position, nx = p.x + t.vx*dt, nz = p.z + t.vz*dt;
+    if (!moveOK(nx, nz, t.gnd)){                                // 碰到邊界：換一個走得通的方向
+      const sp = Math.hypot(t.vx, t.vz), look = sp*0.3 + 4; let ok = false;
+      for (let k = 0; k < 10 && !ok; k++){
+        const a = Math.random()*Math.PI*2;
+        if (moveOK(p.x + Math.cos(a)*look, p.z + Math.sin(a)*look, t.gnd)){ t.vx = Math.cos(a)*sp; t.vz = Math.sin(a)*sp; ok = true; }
+      }
+      if (!ok){ t.vx = -t.vx; t.vz = -t.vz; }
+      continue;
+    }
+    p.x = nx; p.z = nz;
+    const h = groundH(nx, nz);
+    if (t.gnd){ p.y = h + 7.5; if (t.pole) t.pole.position.set(nx, Math.max(h, 0) + 0.75, nz); }
+    else p.y = Math.max(p.y, Math.max(h, 0) + 8);               // 空中的不鑽進山丘
+  }
+}
 function updateShoot(dt, now){
+  if (state === 'play' || state === 'fb') updateMove(dt);
   if (reloadAt && now >= reloadAt && state === 'play'){ ammo = MAG; reloadAt = 0; updateAmmo(); sfx.reloadDone(); }
   for (const t of targets) t.obj.lookAt(camera.position);
   if (state === 'play'){
