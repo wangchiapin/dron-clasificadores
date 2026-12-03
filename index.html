@@ -77,6 +77,8 @@ button{font-family:inherit}
 .go{margin-top:14px;width:100%;min-height:50px;font-size:20px;font-weight:700;letter-spacing:3px;cursor:pointer;color:#10140f;background:#b6f5a4;border:0}
 .go:disabled{opacity:.4;cursor:default}
 .go small{display:block;font-size:12px;font-weight:400;letter-spacing:1px}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:10px}.hrow .chip{min-height:32px;padding:3px 12px;font-size:14px;flex:0 0 auto}
+.helpBtn{display:block;width:100%;margin-top:10px}
 .note{font-size:12px;color:#8fcf80;margin-top:6px;line-height:1.5}
 .note .fl{margin-top:4px;color:#6f9565}
 #setBox .chip{min-height:32px;padding:3px 10px;font-size:14px}
@@ -152,8 +154,6 @@ select{font:inherit;font-size:15px;min-height:36px;color:#b6f5a4;background:#101
   <div class="card">
     <h1 data-i="gameName">量詞空戰</h1>
     <div class="sub" data-i="sub" data-f="sub"></div>
-      <h2 data-i="scopeH" data-f="slash"></h2>
-      <div class="chips" id="groups"></div>
     <h2 data-i="ctrlH" data-f="slash"></h2>
     <div class="chips" id="ctrls"></div>
     <div id="layoutOpts">
@@ -167,12 +167,18 @@ select{font:inherit;font-size:15px;min-height:36px;color:#b6f5a4;background:#101
     <div id="setBox"></div>
     <div class="note" id="bankNote"></div>
     <button type="button" class="go" id="go" data-i="go" data-f="small"></button>
-    <div class="note" data-i="scopeNote" data-f="note"></div>
-    <div class="note" data-i="keysNote" data-f="note"></div>
+    <button type="button" class="chip helpBtn" id="helpBtn" data-i="helpL" data-f="inline"></button>
     <div class="cpr" data-i="cprL" data-f="cpr"></div>
   </div>
 </div>
 
+<div class="ov" id="help" hidden>
+  <div class="card">
+    <div class="hrow"><h2 data-i="helpL" data-f="slash" style="margin:0"></h2><button type="button" class="chip" id="helpClose" data-i="closeL" data-f="inline"></button></div>
+    <div class="note" data-i="scopeNote" data-f="note"></div>
+    <div class="note" data-i="keysNote" data-f="note"></div>
+  </div>
+</div>
 <div class="ov" id="end" hidden>
   <div class="card" id="endCard">
     <div class="endL">
@@ -278,16 +284,16 @@ function readSettings(){
 if (readSettings()) saveSettings();
 /* 繁體→簡體（只換字形，用語不換）。對照表由 tools/build_t2s.js 產生，不要手改 */
 /*T2S-BEGIN*/
-const T2S_FROM = '丟並亂併來個偵傳傾內兩別則剛動務勝區啟單嗎國圍圓場塊壓寫專對層師帳帶幾庫彈後從態應戰戲捲換搖擊擋擴擾敗數於時暈暫會桿條槍樂標樣樹機橫檔欄權歸沒測準滾滿灣無爍狀現產畫當疊發盡確種稱穩筆節範簡紀約紅組結給統經綠網線練縮績繞續習聲脈腦與蓋藥蘋號螢衝補裝裡製複見規觸記訪設許詞試話該語誤說調請證讀變貼資較載輕轉迴這連進遊過達遠選還邊鈕鋪錄錯鍵鎖鏡鐘長閃閉開間關雜離難電靜響頁項順須預頭題類顯飛饋駕駛體點';
-const T2S_TO   = '丢并乱并来个侦传倾内两别则刚动务胜区启单吗国围圆场块压写专对层师帐带几库弹后从态应战戏卷换摇击挡扩扰败数于时晕暂会杆条枪乐标样树机横档栏权归没测准滚满湾无烁状现产画当叠发尽确种称稳笔节范简纪约红组结给统经绿网线练缩绩绕续习声脉脑与盖药苹号萤冲补装里制复见规触记访设许词试话该语误说调请证读变贴资较载轻转回这连进游过达远选还边钮铺录错键锁镜钟长闪闭开间关杂离难电静响页项顺须预头题类显飞馈驾驶体点';
+const T2S_FROM = '丟並亂併來個偵傳傾內兩別則剛動務勝區啟單嗎國圓場塊壓寫專對層師帳帶幾庫彈後從態應戰戲捲換搖擊擋擴擾敗數於時暈暫會桿條槍樂標樣樹機橫檔欄權歸沒測準滾滿灣無爍狀現產畫當疊發盡確種稱穩筆節簡紀約紅組結給統經綠網線練縮績繞續習聲脈腦與蓋藥蘋號螢衝補裝裡製複見規觸記訪設許詞試話該語誤說調請證讀變貼資較載輕轉迴這連進遊過達遠選還邊鈕鋪錄錯鍵鎖鏡鐘長閃閉開間關隨雜離難電靜響頁項順須預頭題類顯飛饋駕駛體點';
+const T2S_TO   = '丢并乱并来个侦传倾内两别则刚动务胜区启单吗国圆场块压写专对层师帐带几库弹后从态应战戏卷换摇击挡扩扰败数于时晕暂会杆条枪乐标样树机横档栏权归没测准滚满湾无烁状现产画当叠发尽确种称稳笔节简纪约红组结给统经绿网线练缩绩绕续习声脉脑与盖药苹号萤冲补装里制复见规触记访设许词试话该语误说调请证读变贴资较载轻转回这连进游过达远选还边钮铺录错键锁镜钟长闪闭开间关随杂离难电静响页项顺须预头题类显飞馈驾驶体点';
 /*T2S-END*/
 const toSimp = str => String(str).replace(/[㐀-鿿]/g, c => { const i = T2S_FROM.indexOf(c); return i < 0 ? c : T2S_TO[i]; });
 const UI = {
   zh: {
-    gameName: '量詞空戰', sub: '用無人機練習量詞', scopeH: '量詞範圍', ctrlH: '操作', layoutH: '哪一手移動？', optsH: '選項', setH: '設定',
+    gameName: '量詞空戰', sub: '用無人機練習量詞', helpL: '遊戲說明', closeL: '關閉', ctrlH: '操作', layoutH: '哪一手移動？', optsH: '選項', setH: '設定',
     scopeNote: '場上有 30 個不重複的量詞，有的在空中、有的在地面。雷達上閃爍的三個紅點裡，有一個是正確的量詞，飛過去射它。20 秒還沒射中，雷達只留正確的那一點，該題只得 50 分。\n地面有聲調砲和捲舌音大喇叭，停住超過 2 秒比較容易被打中。血量 100：被打中 −10、射錯 −20、答對回 10。',
     keysNote: '電腦玩：W S 前後、A D 左右、↑ ↓ 升降、← → 轉向（或 Q E）。射擊：空白鍵或點滑鼠，R 換彈。手機：點「射擊」鈕。',
-    all: '全部', scopeAll: '全部量詞', ctrlStick: '搖桿', ctrlTilt: '傾斜', right: '右手', left: '左手',
+    ctrlStick: '搖桿', ctrlTilt: '傾斜', right: '右手', left: '左手',
     invF: '前後反過來', invR: '左右反過來', musicL: '背景音樂',
     pyLblPinyin: '顯示拼音', pyLblZhuyin: '顯示注音', pyLblBoth: '顯示拼音和注音',
     setScript: '字體', setLang: '語言', setPhon: '拼音／注音',
@@ -298,7 +304,7 @@ const UI = {
     hpAria: '血量', radarAria: '雷達', fireAria: '射擊',
     fbOk: (p, h) => `答對了！ +${p}${h ? '（有用提示）' : ''}`, fbBad: '射錯了', fbDead: '血量歸零',
     fbShot: m => `你射的是「${m}」`, fbRight: f => `正確是 ${f}`,
-    endWin: '任務完成！', endLose: '任務失敗', endC: (c, t, sc) => `答對 ${c} / ${t}　　${sc}`,
+    endWin: '任務完成！', endLose: '任務失敗', endC: (c, t) => `答對 ${c} / ${t}`,
     again: '再玩一次', shareL: '分享成績', shareCopied: '已複製，可以貼給朋友', shareFailed: '複製失敗', toMenu: '回選單', listH: '這一局的題目',
     noteNone: '沒有作答', noteHint: '有用提示', noteMore: a => '也可以說：' + a.join('、'),
     rotate: '請把手機橫放',
@@ -308,10 +314,10 @@ const UI = {
     shareMsg: s => `我在量詞空戰（¡Dispara al clasificador!）得了 ${s} 分！你能超越我嗎？`
   },
   es: {
-    sub: '¡Dispara al clasificador!', scopeH: 'Clasificadores', ctrlH: 'Control', layoutH: '¿Con qué mano te mueves?', optsH: 'Opciones', setH: 'Ajustes',
+    sub: '¡Dispara al clasificador!', helpL: 'Cómo se juega', closeL: 'Cerrar', ctrlH: 'Control', layoutH: '¿Con qué mano te mueves?', optsH: 'Opciones', setH: 'Ajustes',
     scopeNote: 'Hay 30 clasificadores distintos en el campo, unos en el aire y otros en tierra. De los tres puntos rojos que parpadean en el radar, uno es el clasificador correcto: vuela hasta él y dispáralo. Si en 20 segundos no lo has logrado, el radar deja solo el punto correcto y esa pregunta vale 50 puntos.\nEn tierra hay cañones de tonos y bocinas de sonidos retroflejos: si te quedas quieto más de 2 segundos es más fácil que te alcancen. Salud 100: si te alcanzan −10, si fallas −20, si aciertas recuperas 10.',
     keysNote: 'En computadora: W S adelante/atrás, A D izquierda/derecha, ↑ ↓ subir/bajar, ← → girar (o Q E). Disparar: barra espaciadora o clic; R recarga. En celular: toca el botón «Disparar».',
-    all: 'Todos', scopeAll: 'Todos los clasificadores', ctrlStick: 'Joystick', ctrlTilt: 'Inclinar', right: 'Derecha', left: 'Izquierda',
+    ctrlStick: 'Joystick', ctrlTilt: 'Inclinar', right: 'Derecha', left: 'Izquierda',
     invF: 'Invertir adelante/atrás', invR: 'Invertir izquierda/derecha', musicL: 'música',
     pyLblPinyin: 'pinyin', pyLblZhuyin: 'zhuyin', pyLblBoth: 'pinyin y zhuyin',
     setScript: 'Caracteres', setLang: 'Idioma', setPhon: 'Pronunciación',
@@ -320,7 +326,7 @@ const UI = {
     jVT: 'Subir/bajar ・ Girar', jFS: 'Adelante/atrás ・ Lados', jTV: 'Girar ・ Subir/bajar', calib: 'Calibrar', fire: 'Disparar',
     fbOk: (p, h) => `¡Correcto! +${p}${h ? ' (con pista)' : ''}`, fbBad: '¡Fallaste!', fbDead: 'Salud agotada',
     fbShot: m => `Disparaste «${m}»`, fbRight: f => `Correcto: ${f}`,
-    endWin: '¡Misión cumplida!', endLose: 'Misión fallida', endC: (c, t, sc) => `Aciertos ${c} / ${t}　　${sc}`,
+    endWin: '¡Misión cumplida!', endLose: 'Misión fallida', endC: (c, t) => `Aciertos ${c} / ${t}`,
     again: 'Jugar de nuevo', shareL: 'Compartir resultado', shareCopied: 'Copiado, ¡pégalo a un amigo!', shareFailed: 'No se pudo copiar', toMenu: 'Menú', listH: 'Las preguntas',
     noteNone: 'Sin responder', noteHint: 'Con pista', noteMore: a => 'También se puede decir: ' + a.join(', '),
     rotate: 'Gira el teléfono en horizontal',
@@ -330,10 +336,10 @@ const UI = {
     shareMsg: s => `¡Saqué ${s} puntos en 量詞空戰 (¡Dispara al clasificador!)! ¿Puedes superarme?`
   },
   en: {
-    sub: 'Shoot the measure word!', scopeH: 'Measure words', ctrlH: 'Controls', layoutH: 'Which hand moves?', optsH: 'Options', setH: 'Settings',
+    sub: 'Shoot the measure word!', helpL: 'How to play', closeL: 'Close', ctrlH: 'Controls', layoutH: 'Which hand moves?', optsH: 'Options', setH: 'Settings',
     scopeNote: 'There are 30 different measure words on the field, some in the air and some on the ground. Of the three flashing red dots on the radar, one is the correct measure word: fly to it and shoot it. If you have not hit it after 20 seconds, the radar keeps only the correct dot and that question is worth 50 points.\nOn the ground there are tone cannons and retroflex loudspeakers; staying still for more than 2 seconds makes you easier to hit. Health 100: hit −10, wrong shot −20, correct answer +10.',
     keysNote: 'On a computer: W S forward/back, A D left/right, ↑ ↓ up/down, ← → turn (or Q E). Fire: space bar or click; R reloads. On a phone: tap the "Fire" button.',
-    all: 'All', scopeAll: 'All measure words', ctrlStick: 'Joystick', ctrlTilt: 'Tilt', right: 'Right', left: 'Left',
+    ctrlStick: 'Joystick', ctrlTilt: 'Tilt', right: 'Right', left: 'Left',
     invF: 'Invert forward/back', invR: 'Invert left/right', musicL: 'music',
     pyLblPinyin: 'pinyin', pyLblZhuyin: 'zhuyin', pyLblBoth: 'pinyin and zhuyin',
     setScript: 'Characters', setLang: 'Language', setPhon: 'Pronunciation',
@@ -342,7 +348,7 @@ const UI = {
     jVT: 'Up/down ・ Turn', jFS: 'Fwd/back ・ Side', jTV: 'Turn ・ Up/down', calib: 'Calibrate', fire: 'Fire',
     fbOk: (p, h) => `Correct! +${p}${h ? ' (used hint)' : ''}`, fbBad: 'Wrong shot', fbDead: 'Out of health',
     fbShot: m => `You shot “${m}”`, fbRight: f => `Correct: ${f}`,
-    endWin: 'Mission complete!', endLose: 'Mission failed', endC: (c, t, sc) => `Correct ${c} / ${t}　　${sc}`,
+    endWin: 'Mission complete!', endLose: 'Mission failed', endC: (c, t) => `Correct ${c} / ${t}`,
     again: 'Play again', shareL: 'Share score', shareCopied: 'Copied — paste it to a friend!', shareFailed: 'Copy failed', toMenu: 'Menu', listH: 'This round’s questions',
     noteNone: 'No answer', noteHint: 'Used hint', noteMore: a => 'Also correct: ' + a.join(', '),
     rotate: 'Rotate your phone to landscape',
@@ -352,7 +358,6 @@ const UI = {
     shareMsg: s => `I scored ${s} points in 量詞空戰 (Shoot the measure word!)! Can you beat me?`
   }
 };
-const GEN = { '動物':'Animals', '物品':'Objects', '交通':'Transport', '食物':'Food and drinks', '自然與其他':'Nature and others' };   // 分類的英文名（西文名在 CSV）
 const isBi = () => settings.lang !== 'zh';
 const S = str => settings.script === 'simp' ? toSimp(str) : str;                      // 中文文字依字體轉簡體
 const fnv = (v, a) => typeof v === 'function' ? v(...a) : v;
@@ -377,10 +382,8 @@ const meaning = it => settings.lang === 'zh' ? '' : (settings.lang === 'en' ? (i
 function phText(py, zy){ return settings.phon === 'pinyin' ? (py || '') : settings.phon === 'zhuyin' ? (zy || '') : settings.phon === 'both' ? [py, zy].filter(Boolean).join('\n') : ''; }
 
 
-const cfg = {group:'all', ctrl:'stick', layout:'drone', pinyin:false, music:true, invF:false, invR:false};
-function itemPool(){ return MBANK.filter(it => cfg.group === 'all' || it.g === cfg.group); }
-function groupFl(g){ return settings.lang === 'en' ? (GEN[g] || GES[g] || '') : settings.lang === 'es' ? (GES[g] || '') : ''; }
-function scopeNames(){ return cfg.group === 'all' ? [tz('scopeAll'), tf('scopeAll')] : [S(cfg.group), groupFl(cfg.group)]; }
+const cfg = {ctrl:'stick', layout:'drone', pinyin:false, music:true, invF:false, invR:false};
+function itemPool(){ return MBANK; }          // 一律從全部量詞隨機
 
 /* ---------- 3D 場景 ---------- */
 const renderer = new THREE.WebGLRenderer({canvas:$('c'), antialias:true});
@@ -1418,11 +1421,11 @@ function renderEndList(){
 }
 let endWin = false;
 function renderEndHead(){                                       // 結算畫面的標題與答對數（換語言時重畫）
-  const k = endWin ? 'endWin' : 'endLose', t = $('endT'), c = $('endC'), sc = scopeNames();
+  const k = endWin ? 'endWin' : 'endLose', t = $('endT'), c = $('endC');
   t.textContent = tz(k); if (isBi()){ const sm = document.createElement('small'); sm.textContent = tf(k); t.appendChild(sm); }
   $('endS').textContent = String(score);
-  c.textContent = tz('endC', correct, TOTAL, sc[0]);
-  if (isBi()){ const sm = document.createElement('small'); sm.textContent = tf('endC', correct, TOTAL, sc[1] || sc[0]); c.appendChild(sm); }
+  c.textContent = tz('endC', correct, TOTAL);
+  if (isBi()){ const sm = document.createElement('small'); sm.textContent = tf('endC', correct, TOTAL); c.appendChild(sm); }
 }
 function endGame(win){
   state = 'end'; bgmStop(); jingleStart(win); clearTargets(); $('fb').className = '';
@@ -1516,27 +1519,26 @@ function toastK(k){ toast(isBi() ? tz(k) + '\n' + tf(k) : tz(k)); }
 function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2400); }
 
 /* ---------- 選單 ---------- */
-const ctrlBox = $('ctrls'), grpBox = $('groups');
+const ctrlBox = $('ctrls');
+$('helpBtn').onclick = () => { $('help').hidden = false; };
+$('helpClose').onclick = () => { $('help').hidden = true; };
+$('help').addEventListener('click', e => { if (e.target === $('help')) $('help').hidden = true; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('help').hidden) $('help').hidden = true; });
 function mkChip(box, v, zh, fl, fn){
   const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.v = v;
   b.textContent = zh; if (fl){ const sm = document.createElement('small'); sm.textContent = fl; b.appendChild(sm); }
   b.onclick = fn; box.appendChild(b);
 }
 function buildChips(){                                           // 依目前字體、語言重畫選單裡所有按鈕
-  ctrlBox.replaceChildren(); $('layouts').replaceChildren(); grpBox.replaceChildren();
+  ctrlBox.replaceChildren(); $('layouts').replaceChildren();
   [['stick','ctrlStick'],['tilt','ctrlTilt']].forEach(([v,k]) => mkChip(ctrlBox, v, tz(k), tf(k), () => { cfg.ctrl = v; refreshMenu(); }));
   [['drone','right'],['game','left']].forEach(([v,k]) => mkChip($('layouts'), v, tz(k), tf(k), () => {
     cfg.layout = v; try { localStorage.setItem(LAYOUT_KEY, v); } catch (e) {} refreshMenu();
   }));
-  if (bankOK){
-    mkChip(grpBox, 'all', tz('all'), tf('all'), () => { cfg.group = 'all'; refreshMenu(); });
-    GROUPS.forEach(k => mkChip(grpBox, k, S(k), groupFl(k), () => { cfg.group = k; refreshMenu(); }));
-  }
 }
 function buildDataMenu(){ buildChips(); refreshMenu(); }
 function refreshMenu(){
   ctrlBox.querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.v === cfg.ctrl));
-  grpBox.querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.v === cfg.group));
   $('tiltOpts').style.display = cfg.ctrl === 'tilt' ? 'flex' : 'none';
   $('layouts').querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.v === cfg.layout));
   $('layoutOpts').style.display = cfg.ctrl === 'stick' ? 'block' : 'none';

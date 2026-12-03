@@ -15,7 +15,7 @@ HOOK = ("window.__dron={get state(){return state},get round(){return round},get 
         "get qT(){return qT},setQT(v){qT=v},get ammo(){return ammo},get reloadAt(){return reloadAt},get hintUsed(){return hintUsed},"
         "get playT(){return playT},D,cfg,tilt,get results(){return results},renderEndList,"
         "get MBANK(){return MBANK},get MPOOL(){return MPOOL},get GROUPS(){return GROUPS},"
-        "pickArena,buildArena,lineBlocked,groundH,wallDist,scopeNames,settings,applyAll,changeSetting,S,mz,nz,phText,nounParts,meaning,yiZhuyin,UI,tz,tf,tbi,get MSIMP(){return MSIMP},get MZY(){return MZY},setShareLabel,renderEndHead,get ring(){return hintRing},TOTAL,ARENA_N,HIT,TRAVEL,"
+        "pickArena,buildArena,lineBlocked,groundH,wallDist,settings,applyAll,changeSetting,S,mz,nz,phText,nounParts,meaning,yiZhuyin,UI,tz,tf,tbi,get MSIMP(){return MSIMP},get MZY(){return MZY},setShareLabel,renderEndHead,get ring(){return hintRing},TOTAL,ARENA_N,HIT,TRAVEL,"
         "get hp(){return hp},setHP(v){hp=v},get guns(){return guns},get shells(){return shells},get warn(){return aaWarn},get stillT(){return stillT},setStill(v){stillT=v},"
         "get aaLast(){return aaLast},setAALast(v){aaLast=v},get picks(){return radarPicks},fireGun,pickRadar,AA_RANGE,AA_N,bgm,get actx(){return actx},endGame,bgmTick,bgmStart,jingle,endJingle,turnStep,stickL:L,get MPY(){return MPY},wordParts,setQ(i,m){target=MBANK[i];curAns=m;setPrompt()}};\n" + MARK)
 PATCHED = SRC.replace(MARK, HOOK, 1)
@@ -98,12 +98,16 @@ with sync_playwright() as p:
     R.check(pg.is_enabled('#go') and pg.inner_text('#bankNote') == '', '題庫載入成功：開始鈕可按、沒有警告：%s' % pg.inner_text('#bankNote'))
     nb = J(pg, "return [J.MBANK.length,J.GROUPS.length,J.MPOOL.length]")
     R.check(nb[0] == 100 and nb[1] == 5, '量詞題 100、分類 5：%s' % nb)
-    R.check(pg.evaluate("document.querySelectorAll('#groups .chip').length") == 6, '選單：分類鈕 6（含全部）')
+    R.check(pg.locator('#groups').count() == 0 and '量詞範圍' not in pg.inner_text('#menu') and '全部量詞' not in pg.inner_text('#menu'), '選單沒有量詞範圍（分類鈕）')
+    note = '30 個不重複的量詞'
+    R.check(pg.is_visible('#helpBtn') and pg.inner_text('#helpBtn') == '遊戲說明 Cómo se juega' and note not in pg.inner_text('#menu') and pg.is_hidden('#help'), '選單有「遊戲說明」鈕，規則與操作說明不在選單上')
+    pg.click('#helpBtn'); pg.wait_for_timeout(150)
+    R.check(pg.is_visible('#help') and note in pg.inner_text('#help') and '空白鍵' in pg.inner_text('#help') and 'Disparar' in pg.inner_text('#help'), '點「遊戲說明」：彈出規則與操作說明（中文＋西文）')
+    pg.click('#helpClose'); R.check(pg.is_hidden('#help') and pg.is_visible('#menu'), '點「關閉」：回選單')
+    pg.click('#helpBtn'); pg.keyboard.press('Escape'); R.check(pg.is_hidden('#help'), '按 Esc 也能關閉')
+    pg.click('#helpBtn'); pg.mouse.click(3, 3); R.check(pg.is_hidden('#help'), '點視窗外的暗處也能關閉')
     R.check(pg.locator('#mwSel').count() == 0 and pg.locator('#shootOpts select').count() == 0 and '只練' not in pg.inner_text('#menu'), '選單沒有「只練某一個量詞」')
-    R.check(pg.locator('#modes, #sets, #speeds, #gateOpts').count() == 0 and '飛過門' not in pg.inner_text('#menu') and pg.is_visible('#groups'), '選單沒有玩法、主題、速度，直接選量詞範圍')
-    for g in J(pg, "return J.GROUPS"):
-        pg.click(f'#groups .chip[data-v="{g}"]'); R.check(J(pg, "return J.cfg.group") == g and 'on' in pg.get_attribute(f'#groups .chip[data-v="{g}"]', 'class'), f'分類鈕：{g}')
-    pg.click('#groups .chip[data-v="all"]'); R.check(J(pg, "return J.cfg.group") == 'all' and pg.locator('#groups .chip.on').count() == 1, '點「全部」：回到全部量詞')
+    R.check(pg.locator('#modes, #sets, #speeds, #gateOpts').count() == 0 and '飛過門' not in pg.inner_text('#menu'), '選單沒有玩法、主題、速度')
     pg.click('#ctrls .chip[data-v="tilt"]'); R.check(pg.evaluate("document.getElementById('tiltOpts').style.display") == 'flex', '選傾斜：出現反轉選項')
     pg.click('#ctrls .chip[data-v="stick"]'); R.check(pg.evaluate("document.getElementById('tiltOpts').style.display") == 'none', '選搖桿：隱藏')
     R.check(not errs, '沒有網頁錯誤 %s' % errs)
@@ -161,7 +165,7 @@ with sync_playwright() as p:
     # ───── 3) 出題規則：每題只有一個標準答案、答案一定在場上（跑 40 次） ─────
     b, pg, errs = page(p)
     res = J(pg, """const out={bad:[],n:0,maxField:0,minField:99};
-      for(const grp of ['all',...J.GROUPS]){ J.cfg.group=grp;
+      for(const grp of ['all']){
         for(let i=0;i<8;i++){ const {qs,field}=J.pickArena(); out.n++;
           out.maxField=Math.max(out.maxField,field.length);out.minField=Math.min(out.minField,field.length);
           if(qs.length!==10)out.bad.push(['題數',grp,qs.length]);
@@ -172,11 +176,10 @@ with sync_playwright() as p:
             const others=field.filter(m=>m!==q.ans&&(q.it.a.includes(m)||q.it.x.includes(m)));
             if(others.length)out.bad.push(['場上有也算對/不可當干擾項的量詞',q.it.n,others]);
           }}}
-      J.cfg.group='all'; return out""")
+      return out""")
     R.check(not res['bad'], f'{res["n"]} 次出題：10 題、答案都在場上、場上沒有「也說得通」的量詞：{res["bad"][:3]}')
     R.check(res['maxField'] <= 30 and res['minField'] >= 10, '場上量詞數 %d～%d（上限 30）' % (res['minField'], res['maxField']))
-    sub = J(pg, """J.cfg.group='交通';const {qs}=J.pickArena();const r=qs.every(q=>q.it.g==='交通');J.cfg.group='all';return r""")
-    R.check(sub, '選「交通」分類：題目全來自該分類')
+    R.check(len({q for q in J(pg, "return J.pickArena().qs.map(q=>q.it.g)")}) >= 3, '題目從全部分類隨機（一場至少來自 3 個分類）')
     b.close()
 
     # ───── 4) 射擊玩法：真的開火 ─────
@@ -263,7 +266,7 @@ with sync_playwright() as p:
     wait_state(pg, 'end', 6000)
     R.check(pg.inner_text('#endT').split('\n')[0] == '任務完成！' and pg.inner_text('#endS') == '1000', '10 題全對：任務完成、1000 分')
     R.check(J(pg, "return J.jingle.win") is True, '真的打完 10 題：播的是勝利配樂')
-    R.check('答對 10 / 10' in pg.inner_text('#endC') and '全部量詞' in pg.inner_text('#endC'), '結算：' + pg.inner_text('#endC'))
+    R.check('答對 10 / 10' in pg.inner_text('#endC') and '全部量詞' not in pg.inner_text('#endC'), '結算：' + pg.inner_text('#endC'))
     R.check('保留所有權利' in pg.inner_text('#end .cpr') and 'Todos los derechos reservados' in pg.inner_text('#end .cpr') and pg.is_visible('#end .cpr'), '結算畫面有版權聲明')
     pg.click('#again'); pg.wait_for_timeout(500)
     R.check(J(pg, "return [J.state,J.round,J.score,J.hp]") == ['play', 1, 0, 100] and not pg.is_visible('#end'), '再玩一次：歸零重來、血量回滿')
@@ -272,8 +275,8 @@ with sync_playwright() as p:
     pg.locator('#menu .cpr').scroll_into_view_if_needed(); pg.wait_for_timeout(100)
     bx = pg.locator('#menu .cpr').bounding_box(); vp = pg.viewport_size
     R.check('© 2026 @cadadiaunosminutos_ben_chino' in pg.inner_text('#menu .cpr') and bx and bx['y'] >= 0 and bx['y'] + bx['height'] <= vp['height'] and bx['x'] >= 0 and bx['x'] + bx['width'] <= vp['width'], '選單捲到底看得到版權聲明（沒超出畫面）')
-    pg.click('#groups .chip[data-v="動物"]'); pg.click('#go'); pg.wait_for_timeout(500)
-    R.check(J(pg, "return J.qs.every(q=>q.it.g==='動物')"), '選單改成「動物」後開始：題目都是動物')
+    pg.click('#go'); pg.wait_for_timeout(500)
+    R.check(J(pg, "return new Set(J.qs.map(q=>q.it.g)).size>=2"), '開始後題目來自多個分類（全部隨機）')
     R.check(not errs, '沒有網頁錯誤 %s' % errs)
     b.close()
 
@@ -742,6 +745,9 @@ with sync_playwright() as p:
     pg.click('#setBox .chips[data-key="lang"] .chip[data-v="zh"]')
     menu = pg.inner_text('#menu')
     R.check(pg.inner_text('#go') == '出发' and not LATIN.search(re.sub(r'ALT|SPD|AMMO|pinyin|zhuyin|Español|English|@cadadiaunosminutos_ben_chino|W S|A D|Q E', '', menu)), '點「只有中文」：選單只剩中文（沒有西文、英文）：%s' % LATIN.findall(re.sub(r'Español|English|@cadadiaunosminutos_ben_chino', '', menu))[:5])
+    pg.click('#helpBtn'); hp = pg.inner_text('#help')
+    R.check(pg.inner_text('#helpBtn') == '游戏说明' and '游戏说明' in hp and '关闭' in hp and not re.search(r'gato|Disparar|clasificador|Shoot|measure', hp) and '空白键' in hp, '只有中文＋簡體：遊戲說明視窗只有簡體中文')
+    pg.click('#helpClose')
     pg.click('#setBox .chips[data-key="phon"] .chip[data-v="off"]')
     R.check(not pg.is_visible('#pyWrap'), '拼音／注音選「關閉」：圓圈上的「顯示拼音」收起來')
     b.close()
