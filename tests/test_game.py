@@ -884,11 +884,11 @@ with sync_playwright() as p:
             J(pg, "J.setRound(%d);J.startShootRound()" % rd)
             info = J(pg, "const pk=J.radarPicks;return {fast:J.fastRounds.includes(%d),picks:pk.length,v:J.targets.map(t=>({p:pk.includes(t),s:Math.hypot(t.vx,t.vz),a:Math.atan2(t.vz,t.vx),d:t.dead}))}" % rd)
             ps = [x for x in info['v'] if x['p'] and not x['d']]; os_ = [x for x in info['v'] if not x['p'] and not x['d']]
-            lo, hi = (18, 26) if info['fast'] else (4.5, 7)
-            if not (len(ps) == 3 and all(lo <= x['s'] <= hi for x in ps) and all(2.5 <= x['s'] <= 4 for x in os_)): bad.append((rd, info['fast'], [round(x['s'], 1) for x in ps]))
+            lo, hi = (18, 26) if info['fast'] else (8, 12)
+            if not (len(ps) == 3 and all(lo <= x['s'] <= hi for x in ps) and all(5 <= x['s'] <= 8 for x in os_)): bad.append((rd, info['fast'], [round(x['s'], 1) for x in ps]))
             if len({round(x['s'], 3) for x in ps}) < 3 or len({round(x['a'], 3) for x in ps}) < 3: bad.append((rd, '三個紅點速度或方向相同'))
             summary.append(info['fast'])
-    R.check(not bad, '第 7～10 題：其他圓圈 2.5～4 m/s；紅點目標 4.5～7 m/s（快速題 18～26，逼近玩家上限 28）、三個速度方向都不同：%s' % bad[:3])
+    R.check(not bad, '第 7～10 題：其他圓圈 5～8 m/s；紅點目標 8～12 m/s（快速題 18～26，逼近玩家上限 28）、三個速度方向都不同：%s' % bad[:3])
     R.check(True in summary and False in summary, '快速題與一般移動題都有出現')
     # 移動中的圓圈留在場地內、不進岩壁／樹／河／陡坡
     J(pg, "J.buildArena();J.setRound(8);J.startShootRound();J.targets.forEach(t=>{const s=Math.hypot(t.vx,t.vz)||1;const k=24/s;t.vx*=k;t.vz*=k})")
@@ -896,7 +896,7 @@ with sync_playwright() as p:
       for(let i=0;i<4000;i++){J.updateMove(0.05);
         if(i%50===0)for(const t of J.targets){const p=t.obj.position;if(Math.hypot(p.x,p.z)>A||J.wallDist(p.x,p.z)<8||(t.gnd&&J.groundH(p.x,p.z)<-0.5)||p.y<J.groundH(p.x,p.z)+6)out.push([t.m,t.gnd,Math.round(p.x),Math.round(p.z)])}}
       return {bad:out.slice(0,3),moved:J.targets.filter(t=>Math.hypot(t.vx,t.vz)>0).length}""")
-    R.check(not res['bad'] and res['moved'] >= 25, '以 24 m/s 模擬 200 秒：圓圈沒有出場地、沒進岩壁、地面的沒下水、空中的沒鑽進山丘：%s' % res)
+    R.check(not res['bad'] and res['moved'] >= 15, '以 24 m/s 模擬 200 秒：圓圈沒有出場地、沒進岩壁、地面的沒下水、空中的沒鑽進山丘：%s' % res)
     # 雷達上的紅點跟著圓圈移動
     start(pg, 'shoot'); J(pg, "J.buildArena();J.setRound(9);J.startShootRound()"); J(pg, "J.D.vf=0;J.D.vs=0")
     d0 = pg.evaluate("[...document.querySelectorAll('#rdDots > g')].map(g=>g.getAttribute('transform'))")

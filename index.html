@@ -1026,7 +1026,7 @@ function startShootRound(){
 }
 /* ---------- 移動的量詞圓圈（最後 4 題）：其他圓圈慢慢飄；三個紅點目標各自快一點、方向不同；
    隨機 1～2 題，紅點目標快到逼近玩家的速度（玩家前進上限 28 m/s）。答錯照樣扣血，不放水 ---------- */
-const MOVE_SLOW = [2.5, 4], MOVE_RADAR = [4.5, 7], MOVE_FAST = [18, 26];
+const MOVE_SLOW = [5, 8], MOVE_RADAR = [8, 12], MOVE_FAST = [18, 26];
 function setMotion(){
   for (const t of targets){ t.vx = 0; t.vz = 0; }
   if (round <= TOTAL - MOVE_N) return;
