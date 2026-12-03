@@ -57,6 +57,9 @@ button{font-family:inherit}
 #fb small{display:block;font-size:16px;font-weight:400;color:#f1fbec;letter-spacing:1px}
 #toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(8,12,9,.85);border:1px solid rgba(182,245,164,.5);padding:8px 14px;font-size:14px;color:#f1fbec;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;text-align:center}
 #toast.show{opacity:1}
+html.zoomed,html.zoomed body,html.zoomed #c,html.zoomed .joy,html.zoomed #fire{touch-action:auto}   /* 萬一被放大：放行手勢，讓玩家能捏回來 */
+#zoomHint{position:fixed;left:0;top:0;transform-origin:0 0;background:rgba(8,12,9,.94);border:2px solid #ffb347;padding:8px 12px;font-size:14px;line-height:1.4;color:#f1fbec;text-align:center;white-space:pre-line;pointer-events:none;z-index:40}
+#zoomHint[hidden]{display:none}
 #toast{white-space:pre-line}
 .ov{position:fixed;inset:0;background:rgba(10,14,11,.9);display:flex;align-items:center;justify-content:center;z-index:10;padding:10px}
 .ov[hidden]{display:none}
@@ -115,6 +118,7 @@ select{font:inherit;font-size:15px;min-height:36px;color:#b6f5a4;background:#101
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="zoomHint" role="alert" hidden></div>
 
 <div id="hud">
   <div class="p" style="left:22px;top:20px;padding:0;background:none;border:0">
@@ -287,8 +291,8 @@ function readSettings(){
 if (readSettings()) saveSettings();
 /* 繁體→簡體（只換字形，用語不換）。對照表由 tools/build_t2s.js 產生，不要手改 */
 /*T2S-BEGIN*/
-const T2S_FROM = '丟並亂併來個偵傳傾內兩別則剛動務勝區啟單嗎國圓場塊壓寫專對層師帳帶幾庫彈後從態應戰戲捲換搖擊擋擴擾敗數於時暈暫會桿條槍樂標樣樹機橫檔欄權歸沒測準滾滿灣無爍狀現產畫當疊發盡確種稱穩筆節簡紀約紅組結給統經綠網線縮績繞續聲脈腦與蓋藥蘋號螢衝補裝裡製複見規觸記訪設許詞試話該語誤說調請證讀變貼資較載輕轉迴這連進遊過達遠選還邊鈕鋪錄錯鍵鎖鏡鐘鑽長閃閉開間關隨雜離難電靜響頁項順須預頭題類顯飄飛饋駕駛體點';
-const T2S_TO   = '丢并乱并来个侦传倾内两别则刚动务胜区启单吗国圆场块压写专对层师帐带几库弹后从态应战戏卷换摇击挡扩扰败数于时晕暂会杆条枪乐标样树机横档栏权归没测准滚满湾无烁状现产画当叠发尽确种称稳笔节简纪约红组结给统经绿网线缩绩绕续声脉脑与盖药苹号萤冲补装里制复见规触记访设许词试话该语误说调请证读变贴资较载轻转回这连进游过达远选还边钮铺录错键锁镜钟钻长闪闭开间关随杂离难电静响页项顺须预头题类显飘飞馈驾驶体点';
+const T2S_FROM = '丟並亂併來個偵傳傾內兩別則剛動務勝勢區啟單嗎國圍圓場塊壓寫專對層師帳帶幾庫彈後從態應戰戲捲換搖擊擋擴擾敗數於時暈暫會桿條槍樂標樣樹機橫檔欄權歸沒測準滾滿灣無爍狀現產畫當疊發盡確種稱穩筆節範簡紀約紅組結給統經綠網線縮績繞續聲脈腦與萬蓋藥蘋號螢衝補裝裡製複見規觸記訪設許詞試話該語誤說調請證讀變讓貼資較載輕轉迴這連進遊過達遠選還邊鈕鋪錄錯鍵鎖鏡鐘鑽長閃閉開間關隨雜離難電靜響頁項順須預頭題類顯飄飛饋駕駛體點';
+const T2S_TO   = '丢并乱并来个侦传倾内两别则刚动务胜势区启单吗国围圆场块压写专对层师帐带几库弹后从态应战戏卷换摇击挡扩扰败数于时晕暂会杆条枪乐标样树机横档栏权归没测准滚满湾无烁状现产画当叠发尽确种称稳笔节范简纪约红组结给统经绿网线缩绩绕续声脉脑与万盖药苹号萤冲补装里制复见规触记访设许词试话该语误说调请证读变让贴资较载轻转回这连进游过达远选还边钮铺录错键锁镜钟钻长闪闭开间关随杂离难电静响页项顺须预头题类显飘飞馈驾驶体点';
 /*T2S-END*/
 const toSimp = str => String(str).replace(/[㐀-鿿]/g, c => { const i = T2S_FROM.indexOf(c); return i < 0 ? c : T2S_TO[i]; });
 const UI = {
@@ -311,6 +315,7 @@ const UI = {
     again: '再玩一次', shareL: '分享成績', shareCopied: '已複製，可以貼給朋友', shareFailed: '複製失敗', toMenu: '回選單', listH: '這一局的題目',
     noteNone: '沒有作答', noteHint: '有用提示', noteMore: a => '也可以說：' + a.join('、'),
     rotate: '請把手機橫放',
+    tZoom: '畫面被放大了，用兩根手指往內捏回來',
     tWall: '撞到岩壁了，繞過去！', tCalib: '已校準', tNoTilt: '這台裝置不能用傾斜，改用搖桿', tNoSensor: '沒偵測到傾斜感應，改用搖桿',
     bankLoading: '題庫載入中…', bankWarn: w => '題庫提醒：' + w.join('；'),
     bankFail: e => `題庫載入失敗：${e}。請用網址（GitHub Pages）開啟，直接點兩下 html 檔讀不到題庫。`,
@@ -333,6 +338,7 @@ const UI = {
     again: 'Jugar de nuevo', shareL: 'Compartir resultado', shareCopied: 'Copiado, ¡pégalo a un amigo!', shareFailed: 'No se pudo copiar', toMenu: 'Menú', listH: 'Las preguntas',
     noteNone: 'Sin responder', noteHint: 'Con pista', noteMore: a => 'También se puede decir: ' + a.join(', '),
     rotate: 'Gira el teléfono en horizontal',
+    tZoom: 'La pantalla se amplió: junta dos dedos para reducirla',
     tWall: '¡Chocaste con la roca, rodéala!', tCalib: 'Calibrado', tNoTilt: 'Este dispositivo no admite inclinación; se usa el joystick', tNoSensor: 'No se detectó el sensor de inclinación; se usa el joystick',
     bankLoading: 'Cargando preguntas…',
     bankFail: e => `No se pudo cargar el banco de preguntas: ${e}. Ábrelo con la dirección web (GitHub Pages); abrir el archivo html directamente no puede leer los datos.`,
@@ -355,6 +361,7 @@ const UI = {
     again: 'Play again', shareL: 'Share score', shareCopied: 'Copied — paste it to a friend!', shareFailed: 'Copy failed', toMenu: 'Menu', listH: 'This round’s questions',
     noteNone: 'No answer', noteHint: 'Used hint', noteMore: a => 'Also correct: ' + a.join(', '),
     rotate: 'Rotate your phone to landscape',
+    tZoom: 'The screen zoomed in: pinch with two fingers to zoom out',
     tWall: 'You hit the rock wall — go around!', tCalib: 'Calibrated', tNoTilt: 'Tilt is not available on this device; using the joystick', tNoSensor: 'No tilt sensor detected; using the joystick',
     bankLoading: 'Loading questions…',
     bankFail: e => `Could not load the question bank: ${e}. Open the game from its web address (GitHub Pages); opening the html file directly cannot read the data.`,
@@ -1315,6 +1322,25 @@ function stick(el, out){
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
 }
 stick($('ls'), L); stick($('rs'), R);
+
+/* ---------- 防止遊戲中畫面被放大 ---------- */
+// iPhone 常不理 viewport 的禁止縮放：兩指同時按搖桿和射擊、或連點射擊，整頁可能被放大
+const vv = window.visualViewport;
+const isZoomed = () => !!vv && vv.scale > 1.02;
+const inGame = () => state === 'play' || state === 'fb';
+const blockZoom = e => { if (inGame() && !isZoomed() && e.cancelable) e.preventDefault(); };
+['gesturestart', 'gesturechange', 'touchmove'].forEach(t => document.addEventListener(t, blockZoom, {passive:false}));
+['c', 'ls', 'rs', 'fire'].forEach(id => ['touchstart', 'touchend'].forEach(t => $(id).addEventListener(t, blockZoom, {passive:false})));
+function zoomCheck(){                                   // 還是被放大了：放行手勢，並在看得到的範圍中央顯示提示
+  const on = inGame() && isZoomed(), el = $('zoomHint');
+  document.documentElement.classList.toggle('zoomed', isZoomed());
+  el.hidden = !on; if (!on) return;
+  el.textContent = isBi() ? tz('tZoom') + '\n' + tf('tZoom') : tz('tZoom');
+  el.style.width = Math.min(340, vv.width * vv.scale - 20) + 'px';
+  const w = el.offsetWidth / vv.scale, h = el.offsetHeight / vv.scale;
+  el.style.transform = `translate(${vv.offsetLeft + (vv.width - w)/2}px,${vv.offsetTop + (vv.height - h)/2}px) scale(${1/vv.scale})`;
+}
+if (vv){ vv.addEventListener('resize', zoomCheck); vv.addEventListener('scroll', zoomCheck); setInterval(zoomCheck, 500); }
 
 /* ---------- 手機傾斜 ---------- */
 const tilt = {on:false, got:false, base:null, raw:null, f:0, r:0};

@@ -906,4 +906,50 @@ with sync_playwright() as p:
     R.check(not errs, '沒有網頁錯誤 %s' % errs)
     b.close()
 
+# ---------- 防止遊戲中畫面被放大 ----------
+FAKE_VV = """(()=>{const v=new EventTarget();Object.assign(v,{scale:1,width:900,height:480,offsetLeft:0,offsetTop:0});window.__vv=v;
+  Object.defineProperty(window,'visualViewport',{value:v,configurable:true});})();"""
+PREV = """([sel,type])=>{const el=sel?document.querySelector(sel):document.body;const e=new Event(type,{bubbles:true,cancelable:true});el.dispatchEvent(e);return e.defaultPrevented}"""
+ZOOM = "s=>{Object.assign(window.__vv,{scale:s,width:900/s,height:480/s,offsetLeft:s>1?300:0,offsetTop:s>1?150:0});window.__vv.dispatchEvent(new Event('resize'))}"
+CASES = [(None,'gesturestart'),(None,'gesturechange'),(None,'touchmove'),('#c','touchend'),('#ls','touchstart'),('#rs','touchend'),('#fire','touchstart'),('#fire','touchend')]
+with sync_playwright() as p:
+    b, pg, errs = page(p, extra=FAKE_VV)
+    R.check(not any(pg.evaluate(PREV, list(c)) for c in CASES), '選單畫面不擋手勢（可以照常捲動、點按鈕）')
+    start(pg, 'shoot'); wait_state(pg, 'play')
+    got = [pg.evaluate(PREV, list(c)) for c in CASES]
+    R.check(all(got), '遊戲中擋掉兩指放大、點兩下放大：%s' % got)
+    R.check(pg.evaluate("document.getElementById('zoomHint').hidden"), '沒放大時不顯示提示')
+    pg.evaluate(ZOOM, 2); pg.wait_for_timeout(200)
+    got = [pg.evaluate(PREV, list(c)) for c in CASES]
+    R.check(not any(got), '已經被放大時放行手勢，讓玩家捏回來：%s' % got)
+    h = pg.evaluate("(()=>{const e=document.getElementById('zoomHint'),r=e.getBoundingClientRect();return {hidden:e.hidden,t:e.textContent,r:[r.left,r.top,r.right,r.bottom],ta:getComputedStyle(document.body).touchAction}})()")
+    R.check(not h['hidden'] and '兩根手指' in h['t'] and 'dos dedos' in h['t'] and h['ta'] == 'auto', '放大時顯示中西文提示、touch-action 改為 auto：%s' % h)
+    R.check(h['r'][0] >= 300 and h['r'][1] >= 150 and h['r'][2] <= 750 and h['r'][3] <= 390, '提示框在放大後看得到的範圍內：%s' % h['r'])
+    pg.evaluate(ZOOM, 1); pg.wait_for_timeout(200)
+    R.check(pg.evaluate("document.getElementById('zoomHint').hidden && getComputedStyle(document.body).touchAction==='none'"), '捏回原大小後提示消失、恢復擋手勢')
+    R.check(not errs, '沒有網頁錯誤 %s' % errs)
+    b.close()
+    # 用瀏覽器的真實觸控事件確認：擋放大之後，搖桿和射擊鈕照常能用
+    common_new = None
+    b = p.chromium.launch(args=['--no-sandbox'])
+    ctx = b.new_context(viewport={'width': 844, 'height': 390}, has_touch=True, is_mobile=True)
+    ctx.add_init_script(FAKE_SPEECH); ctx.add_init_script('window.__noAA=true;')
+    pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:150]))
+    ctx.route('**/*', route); pg.goto(HTML); pg.wait_for_timeout(2500)
+    start(pg, 'shoot'); wait_state(pg, 'play')
+    cdp = ctx.new_cdp_session(pg)
+    def center(sel):
+        r = pg.evaluate("s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}", sel); return {'x': r[0], 'y': r[1]}
+    ls, fr = center('#ls'), center('#fire'); ammo = J(pg, "return J.ammo")
+    cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [dict(ls, id=1)]})
+    cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': ls['x'] + 40, 'y': ls['y'], 'id': 1}]})
+    cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': ls['x'] + 40, 'y': ls['y'], 'id': 1}, dict(fr, id=2)]})
+    pg.wait_for_timeout(600)
+    x = J(pg, "return J.stickL.x"); after = J(pg, "return J.ammo"); sc = pg.evaluate("window.visualViewport.scale")
+    R.check(x > 0.4 and after == ammo - 1 and abs(sc - 1) < 0.01, '真實觸控：一指推搖桿、另一指射擊都有效，畫面沒放大：x=%s 彈藥 %s→%s scale=%s' % (x, ammo, after, sc))
+    cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); pg.wait_for_timeout(300)
+    R.check(J(pg, "return J.stickL.x") == 0, '放開手指後搖桿歸零')
+    R.check(not errs, '沒有網頁錯誤 %s' % errs)
+    b.close()
+
 print('FAILS', R.fails); sys.exit(1 if R.fails else 0)
