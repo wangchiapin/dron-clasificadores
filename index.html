@@ -63,6 +63,7 @@ button{font-family:inherit}
 .card{width:100%;max-width:560px;max-height:100%;overflow:auto;padding:16px 20px;border:1px solid rgba(182,245,164,.5);background:rgba(8,12,9,.9);color:#e9f7e3}
 .card h1{margin:0 0 2px;font-size:22px;letter-spacing:2px;color:#f1fbec}
 .card .sub{font-size:13px;color:#8fcf80;margin-bottom:10px}
+.card .sub:empty{display:none}
 .card .sub small{display:block;font-size:12px;margin-top:2px}
 .card h1 small{display:block;font-size:13px;letter-spacing:1px;color:#8fcf80;font-weight:400}
 .cpr{margin-top:12px;font-size:10px;line-height:1.4;color:#6f9565;text-align:center}
@@ -286,13 +287,13 @@ function readSettings(){
 if (readSettings()) saveSettings();
 /* 繁體→簡體（只換字形，用語不換）。對照表由 tools/build_t2s.js 產生，不要手改 */
 /*T2S-BEGIN*/
-const T2S_FROM = '丟並亂併來個偵傳傾內兩別則剛動務勝區啟單嗎國圓場塊壓寫專對層師帳帶幾庫彈後從態應戰戲捲換搖擊擋擴擾敗數於時暈暫會桿條槍樂標樣樹機橫檔欄權歸沒測準滾滿灣無爍狀現產畫當疊發盡確種稱穩筆節簡紀約紅組結給統經綠網線練縮績繞續習聲脈腦與蓋藥蘋號螢衝補裝裡製複見規觸記訪設許詞試話該語誤說調請證讀變貼資較載輕轉迴這連進遊過達遠選還邊鈕鋪錄錯鍵鎖鏡鐘鑽長閃閉開間關隨雜離難電靜響頁項順須預頭題類顯飄飛饋駕駛體點';
-const T2S_TO   = '丢并乱并来个侦传倾内两别则刚动务胜区启单吗国圆场块压写专对层师帐带几库弹后从态应战戏卷换摇击挡扩扰败数于时晕暂会杆条枪乐标样树机横档栏权归没测准滚满湾无烁状现产画当叠发尽确种称稳笔节简纪约红组结给统经绿网线练缩绩绕续习声脉脑与盖药苹号萤冲补装里制复见规触记访设许词试话该语误说调请证读变贴资较载轻转回这连进游过达远选还边钮铺录错键锁镜钟钻长闪闭开间关随杂离难电静响页项顺须预头题类显飘飞馈驾驶体点';
+const T2S_FROM = '丟並亂併來個偵傳傾內兩別則剛動務勝區啟單嗎國圓場塊壓寫專對層師帳帶幾庫彈後從態應戰戲捲換搖擊擋擴擾敗數於時暈暫會桿條槍樂標樣樹機橫檔欄權歸沒測準滾滿灣無爍狀現產畫當疊發盡確種稱穩筆節簡紀約紅組結給統經綠網線縮績繞續聲脈腦與蓋藥蘋號螢衝補裝裡製複見規觸記訪設許詞試話該語誤說調請證讀變貼資較載輕轉迴這連進遊過達遠選還邊鈕鋪錄錯鍵鎖鏡鐘鑽長閃閉開間關隨雜離難電靜響頁項順須預頭題類顯飄飛饋駕駛體點';
+const T2S_TO   = '丢并乱并来个侦传倾内两别则刚动务胜区启单吗国圆场块压写专对层师帐带几库弹后从态应战戏卷换摇击挡扩扰败数于时晕暂会杆条枪乐标样树机横档栏权归没测准滚满湾无烁状现产画当叠发尽确种称稳笔节简纪约红组结给统经绿网线缩绩绕续声脉脑与盖药苹号萤冲补装里制复见规触记访设许词试话该语误说调请证读变贴资较载轻转回这连进游过达远选还边钮铺录错键锁镜钟钻长闪闭开间关随杂离难电静响页项顺须预头题类显飘飞馈驾驶体点';
 /*T2S-END*/
 const toSimp = str => String(str).replace(/[㐀-鿿]/g, c => { const i = T2S_FROM.indexOf(c); return i < 0 ? c : T2S_TO[i]; });
 const UI = {
   zh: {
-    gameName: '量詞空戰', sub: '用無人機練習量詞', helpL: '遊戲說明', closeL: '關閉', ctrlH: '操作', layoutH: '哪一手移動？', optsH: '選項', setH: '設定',
+    gameName: '量詞空戰', sub: '', helpL: '遊戲說明', closeL: '關閉', ctrlH: '操作', layoutH: '哪一手移動？', optsH: '選項', setH: '設定',
     scopeNote: '場上有 30 個不重複的量詞，有的在空中、有的在地面。雷達上閃爍的三個紅點裡，有一個是正確的量詞，飛過去射它。20 秒還沒射中，雷達只留正確的那一點，該題只得 50 分。\n地面有聲調砲和捲舌音大喇叭，停住超過 2 秒比較容易被打中。血量 100：被打中 −10、射錯 −20、答對回 10。',
     keysNote: '電腦玩：W S 前後、A D 左右、↑ ↓ 升降、← → 轉向（或 Q E）。射擊：空白鍵或點滑鼠，R 換彈。手機：點「射擊」鈕。',
     ctrlStick: '搖桿', ctrlTilt: '傾斜', right: '右手', left: '左手',
@@ -371,7 +372,7 @@ function fillEl(el){                                                            
   const k = el.dataset.i, f = el.dataset.f || '', zh = tz(k), fl = tf(k);
   if (f === 'small'){ el.textContent = zh; if (fl){ const s = document.createElement('small'); s.textContent = fl; el.appendChild(s); } }
   else if (f === 'note'){ el.replaceChildren(...lineNodes(zh)); if (fl){ const d = document.createElement('div'); d.className = 'fl'; d.replaceChildren(...lineNodes(fl)); el.appendChild(d); } }
-  else if (f === 'sub'){ el.textContent = fl ? fl + '　' + zh : zh; }
+  else if (f === 'sub'){ el.textContent = fl || zh; }
   else if (f === 'slash'){ el.textContent = fl ? zh + ' / ' + fl : zh; }
   else if (f === 'inline'){ el.textContent = fl ? zh + ' ' + fl : zh; }
   else if (f === 'cpr'){ el.textContent = '© 2026 @cadadiaunosminutos_ben_chino ｜ ' + (fl ? zh + ' / ' + fl : zh); }
