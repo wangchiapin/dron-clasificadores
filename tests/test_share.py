@@ -50,6 +50,7 @@ def open_game(p, query='', extra=None):
     b = p.chromium.launch(args=['--no-sandbox'])
     ctx = b.new_context(viewport={'width': 900, 'height': 480})
     ctx.add_init_script(FAKE_SPEECH)
+    ctx.add_init_script("try{localStorage.setItem('dron.name','小明')}catch(e){}")
     if extra: ctx.add_init_script(extra)
     pg = ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)[:150]))
@@ -75,7 +76,7 @@ with sync_playwright() as p:
     pg.evaluate("(" + STUB + ")('ok')"); pg.click('#shareBtn'); pg.wait_for_timeout(250)
     sh = pg.evaluate("window.__shared")
     R.check(len(sh) == 1 and sh[0]['url'] == URL_SHARE, '系統分享：連結是公開頁加 ?ref=share：%s' % sh)
-    R.check(sh and sh[0]['title'] == '量詞空戰 · ¡Dispara al clasificador!' and sh[0]['text'] == '¡Saqué 120 puntos en 量詞空戰 (¡Dispara al clasificador!)! ¿Puedes superarme?', '系統分享：標題與一句話：%s' % sh)
+    R.check(sh and sh[0]['title'] == '量詞空戰 · ¡Dispara al clasificador!' and sh[0]['text'] == '小明: ¡Saqué 120 puntos en 量詞空戰 (¡Dispara al clasificador!)! ¿Puedes superarme?', '系統分享：標題與一句話：%s' % sh)
     R.check(pg.evaluate("window.__copied") == [] and label(pg) == '分享成績 Compartir resultado', '成功時不複製、按鈕文字不變')
     pg.evaluate("(" + STUB + ")('abort')"); pg.click('#shareBtn'); pg.wait_for_timeout(250)
     R.check(pg.evaluate("window.__copied") == [] and label(pg) == '分享成績 Compartir resultado', '玩家關掉選單：什麼都不做')

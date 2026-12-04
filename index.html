@@ -60,6 +60,21 @@ button{font-family:inherit}
 html.zoomed,html.zoomed body,html.zoomed #c,html.zoomed .joy,html.zoomed #fire{touch-action:auto}   /* 萬一被放大：放行手勢，讓玩家能捏回來 */
 #zoomHint{position:fixed;left:0;top:0;transform-origin:0 0;background:rgba(8,12,9,.94);border:2px solid #ffb347;padding:8px 12px;font-size:14px;line-height:1.4;color:#f1fbec;text-align:center;white-space:pre-line;pointer-events:none;z-index:40}
 #zoomHint[hidden]{display:none}
+.nameL{display:block;margin:6px 0 4px;font-size:12px;letter-spacing:1px;color:#8fcf80}
+#nameIn{width:100%;min-height:44px;padding:6px 12px;font:inherit;font-size:18px;color:#f1fbec;background:#10140f;border:1px solid rgba(182,245,164,.6);border-radius:0;-webkit-appearance:none;user-select:text;-webkit-user-select:text}
+#nameIn.err{border-color:#ff6a4d;box-shadow:0 0 0 1px #ff6a4d}
+#nameHint{font-size:12px;line-height:1.4;color:#ffb3a0}#nameHint:empty{display:none}
+#menu .go{margin-top:10px}
+.mrow{display:flex;gap:8px;margin-top:8px}.mrow .chip{flex:1 1 0;min-width:0;font-size:14px}
+#menu .cpr,#opts .cpr{margin-top:8px}
+#opts .card{max-width:760px;padding:0 16px 10px;overscroll-behavior:contain;touch-action:pan-y}
+#opts .hrow{position:sticky;top:0;z-index:1;background:#080c09;padding:8px 0 6px}
+#opts .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:0 20px}
+#opts .card h2{margin:6px 0 4px}#opts .hrow h2{margin:0}
+#opts .setRow{margin-top:0}#opts .setRow h2{flex:0 0 100%}
+@media (max-width:560px){#opts .cols{grid-template-columns:1fr}}
+#count{z-index:15;flex-direction:column;gap:8px;text-align:center;font-size:18px;line-height:1.5;color:#f1fbec}
+#count b{font:400 84px/1 'Share Tech Mono',monospace;color:#b6f5a4}#count small{display:block;font-size:14px;color:#8fcf80}
 #toast{white-space:pre-line}
 .ov{position:fixed;inset:0;background:rgba(10,14,11,.9);display:flex;align-items:center;justify-content:center;z-index:10;padding:10px}
 .ov[hidden]{display:none}
@@ -87,16 +102,16 @@ html.zoomed,html.zoomed body,html.zoomed #c,html.zoomed .joy,html.zoomed #fire{t
 .note .fl{margin-top:4px;color:#6f9565}
 #setBox .chip{min-height:32px;padding:3px 10px;font-size:14px}
 .setRow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:6px}.setRow h2{margin:0;flex:0 0 165px}
-#endCard{max-width:800px;display:grid;grid-template-columns:230px 1fr;gap:4px 20px;text-align:left}
-#endCard .endL{text-align:center;align-self:start}#endCard .cpr{grid-column:1/-1}
-#endCard .endR{min-width:0;max-height:calc(100dvh - 90px);overflow:auto}#endCard .endR h2{margin-top:0}
-#endCard .endL .btns{flex-direction:column}
+#endCard{max-width:800px;height:100%;overflow:hidden;padding:8px 16px;display:grid;grid-template-columns:230px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:0 18px;text-align:left}
+#endCard .endL{text-align:center;align-self:center;min-width:0}#endCard .endL h1{font-size:20px}#endCard .endL .sub{margin-bottom:0;line-height:1.35}#endCard .endL .sub small{margin-top:0}
+#endCard .endR{min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}#endCard .endR h2{margin-top:0}
+#endCard .endL .btns{flex-wrap:wrap;gap:6px;margin-top:8px}#endCard .endL .btns .chip{flex:1 1 0;min-width:0;padding:4px 6px;min-height:42px}#endCard .endL .btns #again{flex-basis:100%}
 .qr{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid rgba(182,245,164,.2)}
 .qr .mk{flex:none;width:22px;text-align:center;font-size:18px;line-height:2.1;color:#b6f5a4}.qr.bad .mk{color:#ff8a6d}.qr.none .mk{color:#8fcf80}
 .qr .tx{min-width:0}.qr .ph{display:flex;flex-wrap:wrap;align-items:flex-end;gap:0 6px;font-size:22px;color:#f1fbec}.qr .ph .eb{display:flex;flex-direction:column;align-items:center}.qr .ph .rt{height:13px;font-size:10px;line-height:13px;color:#b6f5a4;white-space:pre}.qr .ph.two .rt{height:26px;line-height:13px}.qr .ph.off .rt{display:none}.qr .ph .rc{height:30px;line-height:30px}
 .qr .ph .ans{color:#b6f5a4;font-weight:700}.qr .es{font-size:13px;color:#8fcf80}.qr .nt{font-size:12px;color:#ffb3a0}
-@media (max-width:640px){#endCard{grid-template-columns:1fr}#endCard .endR{max-height:none}}
-#end .big{font-size:40px;font-family:'Share Tech Mono',monospace;color:#f1fbec;margin:4px 0}
+@media (max-width:640px){#endCard{grid-template-columns:190px minmax(0,1fr);gap:0 10px;padding:8px 10px}}
+#end .big{font-size:36px;line-height:1.15;font-family:'Share Tech Mono',monospace;color:#f1fbec}
 #end .btns{display:flex;gap:8px;margin-top:12px}
 #end .btns button{flex:1;min-height:48px;font-size:16px;cursor:pointer}
 #fire{position:absolute;right:160px;bottom:34px;width:84px;height:84px;border-radius:50%;pointer-events:auto;cursor:pointer;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#f1fbec;background:rgba(255,106,77,.22);border:2px solid #ff8a6d;font-size:15px;font-weight:700;touch-action:none;padding:0}
@@ -159,23 +174,43 @@ select{font:inherit;font-size:15px;min-height:36px;color:#b6f5a4;background:#101
   <div class="card">
     <h1 data-i="gameName">量詞空戰</h1>
     <div class="sub" data-i="sub" data-f="sub"></div>
-    <h2 data-i="ctrlH" data-f="slash"></h2>
-    <div class="chips" id="ctrls"></div>
-    <div id="layoutOpts">
-      <h2 data-i="layoutH" data-f="slash"></h2>
-      <div class="chips" id="layouts"></div>
-    </div>
-    <div class="opts" id="tiltOpts" style="margin-top:6px"><label><input type="checkbox" id="optInvF"><span data-i="invF" data-f="inline"></span></label><label><input type="checkbox" id="optInvR"><span data-i="invR" data-f="inline"></span></label></div>
-    <h2 data-i="optsH" data-f="slash"></h2>
-    <div class="opts"><label id="pyWrap"><input type="checkbox" id="optPy"><span id="pyLbl"></span></label><label><input type="checkbox" id="optMusic" checked><span data-i="musicL" data-f="inline"></span></label></div>
-    <h2 data-i="setH" data-f="slash"></h2>
-    <div id="setBox"></div>
+    <label class="nameL" for="nameIn" data-i="nameL" data-f="slash"></label>
+    <input type="text" id="nameIn" maxlength="14" autocomplete="nickname" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+    <div id="nameHint" role="alert"></div>
     <div class="note" id="bankNote"></div>
     <button type="button" class="go" id="go" data-i="go" data-f="small"></button>
-    <button type="button" class="chip helpBtn" id="helpBtn" data-i="helpL" data-f="inline"></button>
+    <div class="mrow">
+      <button type="button" class="chip" id="helpBtn" data-i="helpL" data-f="small"></button>
+      <button type="button" class="chip" id="optsBtn" data-i="optsBtn" data-f="small"></button>
+    </div>
     <div class="cpr" data-i="cprL" data-f="cpr"></div>
   </div>
 </div>
+
+<div class="ov" id="opts" hidden>
+  <div class="card">
+    <div class="hrow"><h2 data-i="optsBtn" data-f="slash"></h2><button type="button" class="chip on" id="optsClose" data-i="doneL" data-f="inline"></button></div>
+    <div class="cols">
+      <div>
+        <h2 data-i="ctrlH" data-f="slash"></h2>
+        <div class="chips" id="ctrls"></div>
+        <div id="layoutOpts">
+          <h2 data-i="layoutH" data-f="slash"></h2>
+          <div class="chips" id="layouts"></div>
+        </div>
+        <div class="opts" id="tiltOpts" style="margin-top:6px"><label><input type="checkbox" id="optInvF"><span data-i="invF" data-f="inline"></span></label><label><input type="checkbox" id="optInvR"><span data-i="invR" data-f="inline"></span></label></div>
+        <h2 data-i="optsH" data-f="slash"></h2>
+        <div class="opts"><label id="pyWrap"><input type="checkbox" id="optPy"><span id="pyLbl"></span></label><label><input type="checkbox" id="optMusic" checked><span data-i="musicL" data-f="inline"></span></label></div>
+      </div>
+      <div>
+        <h2 data-i="setH" data-f="slash"></h2>
+        <div id="setBox"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="count" hidden><b id="countN">3</b><div data-i="countT" data-f="small"></div></div>
 
 <div class="ov" id="help" hidden>
   <div class="card">
@@ -199,8 +234,8 @@ select{font:inherit;font-size:15px;min-height:36px;color:#b6f5a4;background:#101
     <div class="endR">
       <h2 data-i="listH" data-f="slash"></h2>
       <div id="endList"></div>
+      <div class="cpr" data-i="cprL" data-f="cpr"></div>
     </div>
-    <div class="cpr" data-i="cprL" data-f="cpr"></div>
   </div>
 </div>
 
@@ -291,8 +326,8 @@ function readSettings(){
 if (readSettings()) saveSettings();
 /* 繁體→簡體（只換字形，用語不換）。對照表由 tools/build_t2s.js 產生，不要手改 */
 /*T2S-BEGIN*/
-const T2S_FROM = '丟並亂併來個偵傳傾內兩別則剛動務勝勢區啟單嗎國圍圓場塊壓寫專對層師帳帶幾庫彈後從態應戰戲捲換搖擊擋擴擾敗數於時暈暫會桿條槍樂標樣樹機橫檔欄權歸沒測準滾滿灣無爍狀現產畫當疊發盡確種稱穩筆節範簡紀約紅組結給統經綠網線縮績繞續聲脈腦與萬蓋藥蘋號螢衝補裝裡製複見規觸記訪設許詞試話該語誤說調請證讀變讓貼資較載輕轉迴這連進遊過達遠選還邊鈕鋪錄錯鍵鎖鏡鐘鑽長閃閉開間關隨雜離難電靜響頁項順須預頭題類顯飄飛饋駕駛體點';
-const T2S_TO   = '丢并乱并来个侦传倾内两别则刚动务胜势区启单吗国围圆场块压写专对层师帐带几库弹后从态应战戏卷换摇击挡扩扰败数于时晕暂会杆条枪乐标样树机横档栏权归没测准滚满湾无烁状现产画当叠发尽确种称稳笔节范简纪约红组结给统经绿网线缩绩绕续声脉脑与万盖药苹号萤冲补装里制复见规触记访设许词试话该语误说调请证读变让贴资较载轻转回这连进游过达远选还边钮铺录错键锁镜钟钻长闪闭开间关随杂离难电静响页项顺须预头题类显飘飞馈驾驶体点';
+const T2S_FROM = '丟並亂併來個偵傳傾內兩別則剛動務勝勢區啟單嗎國圍圓場塊壓寫專對層師帳帶幾庫彈後從態應戰戲捲換搖擊擋擴擾敗數於時暈暫會桿條槍樂標樣樹機橫檔欄權歸沒測準滾滿灣無爍狀現產畫當疊發盡盤確種稱穩筆節範簡紀約紅組結給統經綠網線縮績繞續聲脈腦與萬蓋藥蘋號螢衝補裝裡製複見規觸記訪設許詞試話該語誤說調請證讀變讓貼資較載輕輸轉迴這連進遊過達遠選還邊鈕鋪錄錯鍵鎖鏡鐘鑽長閃閉開間關隨雜離難電靜響頁項順須預頭題類顯飄飛饋駕駛體點';
+const T2S_TO   = '丢并乱并来个侦传倾内两别则刚动务胜势区启单吗国围圆场块压写专对层师帐带几库弹后从态应战戏卷换摇击挡扩扰败数于时晕暂会杆条枪乐标样树机横档栏权归没测准滚满湾无烁状现产画当叠发尽盘确种称稳笔节范简纪约红组结给统经绿网线缩绩绕续声脉脑与万盖药苹号萤冲补装里制复见规触记访设许词试话该语误说调请证读变让贴资较载轻输转回这连进游过达远选还边钮铺录错键锁镜钟钻长闪闭开间关随杂离难电静响页项顺须预头题类显飘飞馈驾驶体点';
 /*T2S-END*/
 const toSimp = str => String(str).replace(/[㐀-鿿]/g, c => { const i = T2S_FROM.indexOf(c); return i < 0 ? c : T2S_TO[i]; });
 const UI = {
@@ -316,10 +351,11 @@ const UI = {
     noteNone: '沒有作答', noteHint: '有用提示', noteMore: a => '也可以說：' + a.join('、'),
     rotate: '請把手機橫放',
     tZoom: '畫面被放大了，用兩根手指往內捏回來',
+    nameL: '暱稱', namePh: '請輸入暱稱', nameNeed: '請先輸入暱稱', optsBtn: '其它設定', doneL: '完成', countT: '用舒服的角度拿好手機',
     tWall: '撞到岩壁了，繞過去！', tCalib: '已校準', tNoTilt: '這台裝置不能用傾斜，改用搖桿', tNoSensor: '沒偵測到傾斜感應，改用搖桿',
     bankLoading: '題庫載入中…', bankWarn: w => '題庫提醒：' + w.join('；'),
     bankFail: e => `題庫載入失敗：${e}。請用網址（GitHub Pages）開啟，直接點兩下 html 檔讀不到題庫。`,
-    shareMsg: s => `我在量詞空戰（¡Dispara al clasificador!）得了 ${s} 分！你能超越我嗎？`
+    shareMsg: (s, n) => `我是 ${n}，我在量詞空戰（¡Dispara al clasificador!）得了 ${s} 分！你能超越我嗎？`
   },
   es: {
     sub: '¡Dispara al clasificador!', helpL: 'Cómo se juega', closeL: 'Cerrar', ctrlH: 'Control', layoutH: '¿Con qué mano te mueves?', optsH: 'Opciones', setH: 'Ajustes',
@@ -339,10 +375,11 @@ const UI = {
     noteNone: 'Sin responder', noteHint: 'Con pista', noteMore: a => 'También se puede decir: ' + a.join(', '),
     rotate: 'Gira el teléfono en horizontal',
     tZoom: 'La pantalla se amplió: junta dos dedos para reducirla',
+    nameL: 'Apodo', namePh: 'Escribe tu apodo', nameNeed: 'Escribe tu apodo primero', optsBtn: 'Más ajustes', doneL: 'Listo', countT: 'Sujeta el teléfono en un ángulo cómodo',
     tWall: '¡Chocaste con la roca, rodéala!', tCalib: 'Calibrado', tNoTilt: 'Este dispositivo no admite inclinación; se usa el joystick', tNoSensor: 'No se detectó el sensor de inclinación; se usa el joystick',
     bankLoading: 'Cargando preguntas…',
     bankFail: e => `No se pudo cargar el banco de preguntas: ${e}. Ábrelo con la dirección web (GitHub Pages); abrir el archivo html directamente no puede leer los datos.`,
-    shareMsg: s => `¡Saqué ${s} puntos en 量詞空戰 (¡Dispara al clasificador!)! ¿Puedes superarme?`
+    shareMsg: (s, n) => `${n}: ¡Saqué ${s} puntos en 量詞空戰 (¡Dispara al clasificador!)! ¿Puedes superarme?`
   },
   en: {
     sub: 'Shoot the measure word!', helpL: 'How to play', closeL: 'Close', ctrlH: 'Controls', layoutH: 'Which hand moves?', optsH: 'Options', setH: 'Settings',
@@ -362,16 +399,17 @@ const UI = {
     noteNone: 'No answer', noteHint: 'Used hint', noteMore: a => 'Also correct: ' + a.join(', '),
     rotate: 'Rotate your phone to landscape',
     tZoom: 'The screen zoomed in: pinch with two fingers to zoom out',
+    nameL: 'Nickname', namePh: 'Type your nickname', nameNeed: 'Type your nickname first', optsBtn: 'More settings', doneL: 'Done', countT: 'Hold your phone at a comfortable angle',
     tWall: 'You hit the rock wall — go around!', tCalib: 'Calibrated', tNoTilt: 'Tilt is not available on this device; using the joystick', tNoSensor: 'No tilt sensor detected; using the joystick',
     bankLoading: 'Loading questions…',
     bankFail: e => `Could not load the question bank: ${e}. Open the game from its web address (GitHub Pages); opening the html file directly cannot read the data.`,
-    shareMsg: s => `I scored ${s} points in 量詞空戰 (Shoot the measure word!)! Can you beat me?`
+    shareMsg: (s, n) => `${n}: I scored ${s} points in 量詞空戰 (Shoot the measure word!)! Can you beat me?`
   }
 };
 const isBi = () => settings.lang !== 'zh';
 const S = str => settings.script === 'simp' ? toSimp(str) : str;                      // 中文文字依字體轉簡體
 const fnv = (v, a) => typeof v === 'function' ? v(...a) : v;
-const tz = (key, ...a) => S(fnv(UI.zh[key], a));                                      // 中文（跟著字體）
+const tz = (key, ...a) => key === 'shareMsg' ? fnv(UI.zh[key], [a[0], '\u0000']).split('\u0000').map(S).join(a[1]) : S(fnv(UI.zh[key], a));                                      // 中文（跟著字體）
 const tf = (key, ...a) => settings.lang === 'zh' ? '' : (key in UI[settings.lang] ? fnv(UI[settings.lang][key], a) : '');   // 外文（跟著語言；只有中文＝空字串）
 const tbi = (key, ...a) => { const f = tf(key, ...a); return f ? tz(key, ...a) + ' / ' + f : tz(key, ...a); };
 function lineNodes(text){ const out = []; String(text).split('\n').forEach((l, i) => { if (i) out.push(document.createElement('br')); out.push(document.createTextNode(l)); }); return out; }
@@ -1299,6 +1337,7 @@ const L = {x:0,y:0}, R = {x:0,y:0};
 let turnT = 0, turnDir = 0;                       // 轉向按住多久、往哪邊（見 turnStep）
 const keys = new Set();
 addEventListener('keydown', e => {
+  if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'text') return;
   keys.add(e.code); if (/^Arrow|Space/.test(e.code)) e.preventDefault();
   if (e.code === 'Space' && !e.repeat) shoot();
   if (e.code === 'KeyR' && !e.repeat) startReload();
@@ -1345,14 +1384,23 @@ if (vv){ vv.addEventListener('resize', zoomCheck); vv.addEventListener('scroll',
 /* ---------- 手機傾斜 ---------- */
 const tilt = {on:false, got:false, base:null, raw:null, f:0, r:0};
 function dz(v){ const a = Math.abs(v); return a < 0.12 ? 0 : Math.sign(v)*Math.min((a-0.12)/0.88, 1); }
+// 用「天空的方向」在螢幕上的位置算角度。直接用 beta／gamma 的話，手機拿到接近直立時讀數會整個翻面，飛機會亂衝
+// p：往平放倒＝變大（前進）；r：螢幕右邊壓低＝變大（往右）
+function tiltAngles(beta, gamma, ang){
+  const k = Math.PI/180, b = beta*k, g = gamma*k;
+  const x = -Math.cos(b)*Math.sin(g), y = Math.sin(b), z = Math.cos(b)*Math.cos(g);   // 天空方向（手機座標）
+  const a = ((ang % 360) + 360) % 360;
+  const [right, up] = a === 90 ? [-y, x] : a === 270 ? [y, -x] : a === 180 ? [-x, -y] : [x, y];
+  return {p: -Math.atan2(up, z)/k, r: Math.asin(clamp(-right, -1, 1))/k};
+}
+const wrapDeg = d => ((d + 540) % 360) - 180;
 function onOrient(e){
   if (e.beta == null || e.gamma == null) return;
   tilt.got = true;
   const ang = (screen.orientation && typeof screen.orientation.angle === 'number') ? screen.orientation.angle : (window.orientation || 0);
-  const b = e.beta, g = e.gamma; let p, r;
-  if (ang === 90){ p = g; r = b; } else if (ang === 270 || ang === -90){ p = -g; r = -b; } else if (ang === 180){ p = b; r = -g; } else { p = -b; r = g; }
+  const {p, r} = tiltAngles(e.beta, e.gamma, ang);
   tilt.raw = {p, r}; if (!tilt.base) tilt.base = {p, r};
-  let f = dz((p - tilt.base.p)/22), s = dz((r - tilt.base.r)/22);
+  let f = dz(wrapDeg(p - tilt.base.p)/22), s = dz((r - tilt.base.r)/22);
   if (cfg.invF) f = -f; if (cfg.invR) s = -s;
   tilt.f = f; tilt.r = s;
 }
@@ -1362,7 +1410,7 @@ async function enableTilt(){
   if (typeof DeviceOrientationEvent.requestPermission === 'function'){
     try { const r = await DeviceOrientationEvent.requestPermission(); if (r !== 'granted') return false; } catch (e) { return false; }
   }
-  tilt.on = true; tilt.got = false; tilt.base = null;
+  tilt.on = true; tilt.got = false; tilt.base = null; tilt.raw = null;
   addEventListener('deviceorientation', onOrient);
   setTimeout(() => { if (cfg.ctrl === 'tilt' && !tilt.got){ toastK('tNoSensor'); cfg.ctrl = 'stick'; applyCtrlUI(); } }, 2500);
   return true;
@@ -1463,7 +1511,7 @@ function startGame(){
   $('fb').className = '';
   jingleStop(); bgmStart();
   buildArena();
-  try{HGPlays.start('shoot');}catch(e){}
+  try{HGPlays.start('shoot', playerName);}catch(e){}
   nextRound();
 }
 // 結算畫面：一題一行「一＋量詞＋名詞」（每字上有拼音）、西文意思、答對／射錯，還有也算對的量詞
@@ -1502,7 +1550,7 @@ function endGame(win){
   renderEndList();
   $('end').hidden = false; $('endCard').scrollTop = 0; $('endList').parentNode.scrollTop = 0;
   $('shareBtn').hidden = !(score > 0); setShareLabel('share');   // 分享成績：0 分不顯示
-  try{HGPlays.end({score});}catch(e){}
+  try{HGPlays.end({score, name: playerName});}catch(e){}
 }
 
 /* ---------- 主迴圈 ---------- */
@@ -1638,6 +1686,7 @@ function changeSetting(key, value){
 }
 let bankMsgFn = null;
 function setBankMsg(fn){ bankMsgFn = fn; $('bankNote').textContent = fn(); }
+var nameReady;
 function applyAll(){                                             // 把目前設定套用到整個畫面
   document.title = tz('gameName') + ' ¡Dispara al clasificador!';
   document.documentElement.lang = settings.script === 'simp' ? 'zh-Hans' : 'zh-Hant';
@@ -1648,7 +1697,7 @@ function applyAll(){                                             // 把目前設
   if (pk){ const f = tf(pk); $('pyLbl').textContent = f ? tz(pk) + ' ' + f : tz(pk); }
   $('lblSc').textContent = tz('score');
   $('lblAmmo').textContent = 'AMMO ' + tz('ammoL'); $('lblAlt').textContent = 'ALT ' + tz('altL'); $('lblSpd').textContent = 'SPD ' + tz('spdL');
-  buildChips(); renderSettings(); refreshMenu(); applyCtrlUI();
+  buildChips(); renderSettings(); refreshMenu(); applyCtrlUI(); if (typeof nameUI === 'function' && nameReady) nameUI();
   if (bankMsgFn) $('bankNote').textContent = bankMsgFn();
   if (!$('end').hidden){ renderEndHead(); renderEndList(); setShareLabel(shareKey); }
   if (target && state !== 'menu'){ hudStats(); setPrompt(); }
@@ -1664,8 +1713,44 @@ function applyModeUI(){
 }
 applyAll();
 
+nameReady = true;
+const NAME_KEY = 'dron.name';
+let playerName = '';
+try { $('nameIn').value = String(localStorage.getItem(NAME_KEY) || '').slice(0, 14); } catch (e) {}
+function nameUI(){ const el = $('nameIn'); el.placeholder = isBi() ? tz('namePh') + ' ' + tf('namePh') : tz('namePh'); if (el.classList.contains('err')) $('nameHint').textContent = tbi('nameNeed'); }
+function takeName(){                                    // 暱稱一定要填
+  const el = $('nameIn'), n = el.value.trim().slice(0, 14);
+  if (!n){ el.classList.add('err'); $('nameHint').textContent = tbi('nameNeed'); el.focus(); return false; }
+  playerName = n; el.value = n; try { localStorage.setItem(NAME_KEY, n); } catch (e) {}
+  el.blur(); return true;
+}
+$('nameIn').addEventListener('input', () => { $('nameIn').classList.remove('err'); $('nameHint').textContent = ''; });
+$('nameIn').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing){ e.preventDefault(); $('nameIn').blur(); } });
+$('nameIn').addEventListener('blur', () => setTimeout(() => scrollTo(0, 0), 50));      // 收鍵盤後畫面回到原位
+nameUI();
+$('optsBtn').onclick = () => { $('opts').hidden = false; $('opts').firstElementChild.scrollTop = 0; };
+$('optsClose').onclick = () => { $('opts').hidden = true; };
+$('opts').addEventListener('click', e => { if (e.target === $('opts')) $('opts').hidden = true; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('opts').hidden = true; });
+
+// 傾斜模式：開始前倒數 3 秒，讓玩家拿好手機，倒數完那一刻的角度才算「不動」
+let countT = 0;
+function beginGame(){
+  clearInterval(countT);
+  if (cfg.ctrl !== 'tilt'){ startGame(); return; }
+  let n = 3; $('countN').textContent = n; $('count').hidden = false;
+  countT = setInterval(() => {
+    if (--n > 0){ $('countN').textContent = n; return; }
+    clearInterval(countT); $('count').hidden = true;
+    tilt.base = tilt.raw ? {...tilt.raw} : null; tilt.f = tilt.r = 0;
+    applyCtrlUI(); startGame();
+  }, 1000);
+}
+
+let starting = false;
 $('go').onclick = async () => {
-  if (!bankOK) return;
+  if (!bankOK || starting || !takeName()) return;
+  starting = true;
   cfg.pinyin = $('optPy').checked && settings.phon !== 'off'; cfg.music = $('optMusic').checked;
   if (cfg.music) try { ac(); } catch (e) {}   // 在點擊當下啟動聲音（下面要等傾斜授權時，手機才不會擋音樂）
   cfg.invF = $('optInvF').checked; cfg.invR = $('optInvR').checked;
@@ -1674,9 +1759,9 @@ $('go').onclick = async () => {
     if (!ok){ cfg.ctrl = 'stick'; toastK('tNoTilt'); }
   }
   applyCtrlUI(); applyModeUI(); $('menu').hidden = true; $('end').hidden = true;
-  startGame();
+  beginGame(); starting = false;
 };
-$('again').onclick = () => { $('end').hidden = true; applyCtrlUI(); startGame(); };
+$('again').onclick = () => { jingleStop(); $('end').hidden = true; applyCtrlUI(); beginGame(); };
 $('toMenu').onclick = () => { jingleStop(); $('end').hidden = true; state = 'menu'; $('menu').hidden = false; };
 $('menuBtn').onclick = () => { bgmStop(); jingleStop(); clearTargets(); state = 'menu'; $('fb').className = ''; $('menu').hidden = false; };
 
@@ -1707,7 +1792,7 @@ const SHARE_KEY = { share: 'shareL', copied: 'shareCopied', failed: 'shareFailed
 let shareKey = 'share';
 function setShareLabel(k){ shareKey = k; const b = $('shareBtn'), key = SHARE_KEY[k]; b.textContent = tz(key); if (isBi()){ const s = document.createElement('small'); s.textContent = tf(key); b.appendChild(s); } }
 function shareMessage(){   // 一句話的語言跟著語言設定（西／英／只有中文繁簡）
-  return isBi() ? tf('shareMsg', score) : tz('shareMsg', score);
+  return isBi() ? tf('shareMsg', score, playerName) : tz('shareMsg', score, playerName);
 }
 let shareBusy = false, shareTimer = 0;
 $('shareBtn').onclick = async () => {

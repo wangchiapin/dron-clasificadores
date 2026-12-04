@@ -56,8 +56,22 @@ def route(r):
 common.route = route
 
 VIS = "()=>[...document.querySelectorAll('#rdDots g')].map((g,i)=>g.style.display==='none'?-1:i).filter(i=>i>=0)"
-def page(p, extra=None, width=900, height=480, wait=2500):
-    return open_page(p, settings=None, width=width, height=height, wait=wait, extra_init='window.__noAA=true;' + (extra or ''))
+NAME_INIT = "try{if(!sessionStorage.getItem('t.named')){sessionStorage.setItem('t.named','1');localStorage.setItem('dron.name','小明')}}catch(e){}"
+def page(p, extra=None, width=900, height=480, wait=2500, name=True):
+    return open_page(p, settings=None, width=width, height=height, wait=wait, extra_init='window.__noAA=true;' + (NAME_INIT if name else '') + (extra or ''))
+
+# 操作方式、選項、設定現在在「其它設定」視窗裡：測試點到裡面的東西前自動打開，要點首頁按鈕前自動關掉
+from playwright.sync_api import Page
+IN_OPTS = ('#ctrls', '#layouts', '#setBox', '#optPy', '#optMusic', '#optInv')
+def _auto(fn):
+    def w(self, sel, *a, **k):
+        if self.locator('#opts').count():
+            if sel.startswith(IN_OPTS) and self.is_hidden('#opts') and self.is_visible('#menu'): Page._click0(self, '#optsBtn')
+            elif sel in ('#go', '#helpBtn') and self.is_visible('#opts'): Page._click0(self, '#optsClose')
+        return fn(self, sel, *a, **k)
+    return w
+Page._click0 = Page.click
+Page.click = _auto(Page.click); Page.check = _auto(Page.check); Page.uncheck = _auto(Page.uncheck)
 
 # 讀題目框：每一欄 [上面的拼音, 下面的字, 樣式]
 def prompt_cols(pg):
@@ -67,21 +81,30 @@ def J(pg, expr, arg=None): return pg.evaluate("a=>{const J=window.__dron;%s}" % 
 def wait_state(pg, st, ms=8000):
     pg.wait_for_function("s=>window.__dron.state===s", arg=st, timeout=ms)
 
-def aim_at(pg, idx_expr):
-    """把無人機放到目標前 30 公尺、同高度、正對著它（試 8 個方向，找沒被岩壁擋住的）"""
+AIM = {}
+def aim_at(pg, idx_expr, dist=30):
+    """把無人機放到目標前 30 公尺、同高度、正對著它（試 16 個方向，找沒被岩壁擋住的）"""
+    AIM[pg] = idx_expr
     return J(pg, """J.targets.forEach(x=>{x.vx=0;x.vz=0});const t=J.targets.find(x=>x.m===a&&!x.dead)||J.targets.find(x=>x.m===a);if(!t)return null;const P=t.obj.position;
-      for(let k=0;k<16;k++){const ang=k*Math.PI/8;const dx=P.x+Math.cos(ang)*30,dz=P.z+Math.sin(ang)*30;
+      for(let k=0;k<16;k++){const ang=k*Math.PI/8;const dx=P.x+Math.cos(ang)*DIST,dz=P.z+Math.sin(ang)*DIST;
         if(J.lineBlocked(dx,dz,P.x,P.z))continue;
         const D=J.D;D.x=dx;D.z=dz;D.y=P.y;D.vf=D.vs=D.vy=0;D.yaw=Math.atan2(P.x-dx,P.z-dz)+Math.PI;
         // 前方向量 (-sin yaw,-cos yaw) 要指向目標
         return {ok:true,ang:k}}
-      return {ok:false}""", idx_expr)
+      return {ok:false}""".replace("DIST", str(dist)), idx_expr)
 
 def fire(pg, hit=True):
     """開火。打中時等到畫面出現回饋（子彈飛行用遊戲內時間，測試瀏覽器畫面慢時要等久一點）"""
     pg.evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r))))")   # 等遊戲多畫幾格，鏡頭才會轉到剛才瞄準的方向
     pg.keyboard.press('Space')
-    if hit: pg.wait_for_function("document.getElementById('fb').classList.contains('show')", timeout=15000)
+    if hit:
+        shown = "document.getElementById('fb').classList.contains('show')"
+        for dist in (18, 12):   # 隨機地形偶爾擋住子彈：還沒進回饋就靠近一點再打一次
+            try: pg.wait_for_function(shown, timeout=8000); break
+            except Exception:
+                if pg not in AIM or J(pg, "return J.state") != 'play': break
+                aim_at(pg, AIM[pg], dist); pg.wait_for_timeout(600); pg.keyboard.press('Space')
+        pg.wait_for_function(shown, timeout=15000)
     pg.wait_for_timeout(150)
 
 def hold(pg, key, gsec):
@@ -92,6 +115,9 @@ def hold(pg, key, gsec):
 def start(pg, mode='shoot', **opts):
     pg.evaluate("document.getElementById('menu').hidden=false")
     pg.click('#go'); pg.wait_for_timeout(500)
+    if J(pg, "return J.cfg.ctrl") == 'tilt':   # 倒數時送一筆「平放」的感測資料（沒有感測器的情況另外測）
+        pg.evaluate("window.DeviceOrientationEvent&&window.dispatchEvent(Object.assign(new Event('deviceorientation'),{beta:0,gamma:0}))")
+        pg.wait_for_function("document.getElementById('count').hidden && window.__dron.state==='play'", timeout=20000)
 
 with sync_playwright() as p:
     # ───── 1) 題庫載入與選單 ─────
@@ -101,7 +127,7 @@ with sync_playwright() as p:
     R.check(nb[0] == 100 and nb[1] == 5, '量詞題 100、分類 5：%s' % nb)
     R.check(pg.locator('#groups').count() == 0 and '量詞範圍' not in pg.inner_text('#menu') and '全部量詞' not in pg.inner_text('#menu'), '選單沒有量詞範圍（分類鈕）')
     note = '30 個不重複的量詞'
-    R.check(pg.is_visible('#helpBtn') and pg.inner_text('#helpBtn') == '遊戲說明 Cómo se juega' and note not in pg.inner_text('#menu') and pg.is_hidden('#help'), '選單有「遊戲說明」鈕，規則與操作說明不在選單上')
+    R.check(pg.is_visible('#helpBtn') and pg.inner_text('#helpBtn') == '遊戲說明\nCómo se juega' and note not in pg.inner_text('#menu') and pg.is_hidden('#help'), '選單有「遊戲說明」鈕，規則與操作說明不在選單上')
     pg.click('#helpBtn'); pg.wait_for_timeout(150)
     R.check(pg.is_visible('#help') and note in pg.inner_text('#help') and '空白鍵' in pg.inner_text('#help') and 'Disparar' in pg.inner_text('#help'), '點「遊戲說明」：彈出規則與操作說明（中文＋西文）')
     pg.click('#helpClose'); R.check(pg.is_hidden('#help') and pg.is_visible('#menu'), '點「關閉」：回選單')
@@ -128,6 +154,7 @@ with sync_playwright() as p:
         lim = [0.05, 0.5, 0.5, 0.5]
         return out[i]*sign > lim[i] and all(abs(v) < lim[k] for k, v in enumerate(out) if k != i)
     b, pg, errs = page(p)
+    pg.click('#optsBtn')
     R.check(J(pg, "return J.cfg.layout") == 'drone' and pg.locator('#layouts .chip.on').get_attribute('data-v') == 'drone' and pg.is_visible('#layoutOpts'), '哪一手移動預設右手、選「搖桿」時看得到')
     pg.click('#ctrls .chip[data-v="tilt"]'); R.check(not pg.is_visible('#layoutOpts'), '傾斜模式：「哪一手移動」隱藏')
     pg.click('#ctrls .chip[data-v="stick"]'); R.check(pg.is_visible('#layoutOpts'), '切回搖桿：「哪一手移動」又出現')
@@ -231,7 +258,7 @@ with sync_playwright() as p:
     # 彈匣與換彈
     b, pg, errs = page(p)
     start(pg, 'shoot')
-    J(pg, "const D=J.D;D.y=60;D.x=0;D.z=0;D.yaw=0")
+    J(pg, "const D=J.D;D.y=60;D.x=0;D.z=0;D.yaw=0;J.targets.forEach(t=>t.dead=true)")   # 這段只測子彈數，不讓子彈打到目標而進入回饋畫面
     for i in range(6):
         pg.keyboard.press('Space'); pg.wait_for_function('window.__dron.ammo<=%d||window.__dron.reloadAt' % (5 - i), timeout=10000)
     pg.wait_for_timeout(300)
@@ -310,7 +337,9 @@ with sync_playwright() as p:
     b, pg, errs = page(p, extra="window.DeviceOrientationEvent=function(){};")
     pg.click('#ctrls .chip[data-v="tilt"]'); start(pg, 'shoot')
     R.check(J(pg, "return J.cfg.ctrl") == 'tilt' and not pg.is_visible('#rs') and pg.is_visible('#calib'), '傾斜：右搖桿隱藏、出現校準鈕')
-    pg.wait_for_timeout(2800)
+    b.close()
+    b, pg, errs = page(p, extra="window.DeviceOrientationEvent=function(){};")
+    pg.click('#ctrls .chip[data-v="tilt"]'); pg.click('#go'); pg.wait_for_function("window.__dron.state==='play'", timeout=20000)
     R.check(J(pg, "return J.cfg.ctrl") == 'stick' and pg.is_visible('#rs') and '沒偵測到傾斜感應' in pg.inner_text('#toast'), '2.5 秒收不到感應資料：自動改回搖桿並提示')
     b.close()
     b, pg, errs = page(p, extra="window.DeviceOrientationEvent=function(){};")
@@ -713,7 +742,7 @@ with sync_playwright() as p:
 # ───── 15) 共用設定：字體、語言、拼音／注音（game-kit parts/settings.js：hanziGames.settings）─────
 import subprocess, shutil
 def page_s(p, st, width=844, height=390, wait=2500):
-    return open_page(p, settings=st, width=width, height=height, wait=wait, extra_init='window.__noAA=true;')
+    return open_page(p, settings=st, width=width, height=height, wait=wait, extra_init='window.__noAA=true;' + NAME_INIT)
 def stored(pg): return pg.evaluate("k=>JSON.parse(localStorage.getItem(k)||'null')", SETTINGS_KEY)
 def rts(pg): return pg.evaluate("()=>[...document.querySelectorAll('#pz .rb')].map(b=>b.querySelector('.rt').textContent)")
 LATIN = re.compile(r'[A-Za-zÁÉÍÓÚáéíóúñ¡¿]{3,}')
@@ -818,9 +847,9 @@ with sync_playwright() as p:
 
     # 答題後的回饋、結算畫面、分享文字：跟著語言與字體
     for tag, st, okw, endw, share in (
-        ('西文', {'lang': 'es'}, '¡Correcto!', '¡Misión cumplida!', '¡Saqué 1000 puntos en 量詞空戰 (¡Dispara al clasificador!)! ¿Puedes superarme?'),
-        ('英文', {'lang': 'en'}, 'Correct!', 'Mission complete!', 'I scored 1000 points in 量詞空戰 (Shoot the measure word!)! Can you beat me?'),
-        ('只有中文簡體', {'lang': 'zh', 'script': 'simp'}, '答对了！', '任务完成！', '我在量词空战（¡Dispara al clasificador!）得了 1000 分！你能超越我吗？')):
+        ('西文', {'lang': 'es'}, '¡Correcto!', '¡Misión cumplida!', '小明: ¡Saqué 1000 puntos en 量詞空戰 (¡Dispara al clasificador!)! ¿Puedes superarme?'),
+        ('英文', {'lang': 'en'}, 'Correct!', 'Mission complete!', '小明: I scored 1000 points in 量詞空戰 (Shoot the measure word!)! Can you beat me?'),
+        ('只有中文簡體', {'lang': 'zh', 'script': 'simp'}, '答对了！', '任务完成！', '我是 小明，我在量词空战（¡Dispara al clasificador!）得了 1000 分！你能超越我吗？')):
         b, pg, errs = page_s(p, dict({'v': 1, 'script': 'trad', 'lang': 'es', 'phon': 'pinyin', 'rate': 'normal'}, **st))
         start(pg, 'shoot')
         ans = J(pg, "return J.curAns"); aim_at(pg, ans); pg.wait_for_timeout(150); fire(pg)
@@ -836,9 +865,9 @@ with sync_playwright() as p:
         b.close()
     b, pg, errs = page(p)
     start(pg, 'shoot')
-    R.check(J(pg, "return J.tf('shareMsg', 1000)") == '¡Saqué 1000 puntos en 量詞空戰 (¡Dispara al clasificador!)! ¿Puedes superarme?', '分享文字（西文）跟以前一樣')
-    R.check(J(pg, "J.settings.lang='en';return J.tf('shareMsg', 1000)") == 'I scored 1000 points in 量詞空戰 (Shoot the measure word!)! Can you beat me?', '分享文字（英文）')
-    R.check(J(pg, "J.settings.lang='zh';J.settings.script='simp';return J.tz('shareMsg', 1000)") == '我在量词空战（¡Dispara al clasificador!）得了 1000 分！你能超越我吗？', '分享文字（只有中文簡體）')
+    R.check(J(pg, "return J.tf('shareMsg', 1000, '張偉')") == '張偉: ¡Saqué 1000 puntos en 量詞空戰 (¡Dispara al clasificador!)! ¿Puedes superarme?', '分享文字（西文）跟以前一樣')
+    R.check(J(pg, "J.settings.lang='en';return J.tf('shareMsg', 1000, '張偉')") == '張偉: I scored 1000 points in 量詞空戰 (Shoot the measure word!)! Can you beat me?', '分享文字（英文）')
+    R.check(J(pg, "J.settings.lang='zh';J.settings.script='simp';return J.tz('shareMsg', 1000, '張偉')") == '我是 張偉，我在量词空战（¡Dispara al clasificador!）得了 1000 分！你能超越我吗？', '分享文字（只有中文簡體）')
     b.close()
 
     # 別的分頁改了共用設定：這裡跟著變
@@ -933,7 +962,7 @@ with sync_playwright() as p:
     common_new = None
     b = p.chromium.launch(args=['--no-sandbox'])
     ctx = b.new_context(viewport={'width': 844, 'height': 390}, has_touch=True, is_mobile=True)
-    ctx.add_init_script(FAKE_SPEECH); ctx.add_init_script('window.__noAA=true;')
+    ctx.add_init_script(FAKE_SPEECH); ctx.add_init_script('window.__noAA=true;' + NAME_INIT)
     pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:150]))
     ctx.route('**/*', route); pg.goto(HTML); pg.wait_for_timeout(2500)
     start(pg, 'shoot'); wait_state(pg, 'play')
@@ -951,5 +980,65 @@ with sync_playwright() as p:
     R.check(J(pg, "return J.stickL.x") == 0, '放開手指後搖桿歸零')
     R.check(not errs, '沒有網頁錯誤 %s' % errs)
     b.close()
+
+# ---------- 首頁、暱稱、結束畫面版面、傾斜 ----------
+EV = "window.dispatchEvent(Object.assign(new Event('deviceorientation'),{beta:%s,gamma:%s}))"
+FIT = "s=>{const e=document.querySelector(s);return [e.scrollHeight,e.clientHeight]}"
+with sync_playwright() as p:
+    for w, h in ((844, 331), (667, 320), (932, 380)):
+        b, pg, errs = page(p, width=w, height=h)
+        f = pg.evaluate(FIT, '#menu .card'); R.check(f[0] <= f[1] + 1, '%dx%d 首頁不用捲動：%s' % (w, h, f))
+        R.check(pg.locator('#menu #ctrls, #menu #setBox').count() == 0 and all(pg.is_visible(x) for x in ('#nameIn', '#go', '#helpBtn', '#optsBtn')), '首頁只有名稱、暱稱、出發、遊戲說明、其它設定')
+        pg.click('#optsBtn'); f = pg.evaluate(FIT, '#opts .card'); R.check(f[0] <= f[1] + 45, '%dx%d 其它設定視窗捲動幅度很小：%s' % (w, h, f))
+        pg.screenshot(path='/tmp/opts_%d.png' % w); pg.click('#optsClose'); pg.screenshot(path='/tmp/menu_%d.png' % w)
+        start(pg); J(pg, "J.results.length=0")
+        J(pg, "J.MBANK.slice(0,10).forEach(it=>J.results.push({it,ans:it.a[0],st:'ok',shot:it.a[0],hint:false}))")
+        pg.evaluate("()=>{window.__dron.endGame(true);document.getElementById('shareBtn').hidden=false}"); pg.wait_for_timeout(300)
+        fc = pg.evaluate(FIT, '#endCard'); fl = pg.evaluate(FIT, '#end .endL')
+        bx = [pg.locator(x).bounding_box() for x in ('#endT', '#again', '#shareBtn', '#toMenu')]
+        R.check(fc[0] <= fc[1] + 1 and all(q and q['y'] >= 0 and q['y'] + q['height'] <= h for q in bx), '%dx%d 結束畫面左欄整個看得到、整張卡不捲：%s %s' % (w, h, fc, fl))
+        r = pg.evaluate("(()=>{const e=document.querySelector('#end .endR');e.scrollTop=9999;return [e.scrollHeight,e.clientHeight,e.scrollTop,!!e.querySelector('.cpr')]})()")
+        R.check(r[0] > r[1] and r[2] > 0 and r[3], '右邊清單可以捲、版權在清單最下面：%s' % r)
+        pg.screenshot(path='/tmp/end_%d.png' % w)
+        R.check(not errs, '沒有網頁錯誤 %s' % errs); b.close()
+
+    b, pg, errs = page(p, name=False, width=844, height=331)
+    R.check(pg.input_value('#nameIn') == '' and pg.get_attribute('#nameIn', 'maxlength') == '14', '第一次進來暱稱是空的、最多 14 字')
+    pg.click('#go'); pg.wait_for_timeout(300)
+    R.check(pg.is_visible('#menu') and J(pg, "return J.state") == 'menu' and '請先輸入暱稱' in pg.inner_text('#nameHint') and 'apodo' in pg.inner_text('#nameHint'), '沒填暱稱不能出發、有提示')
+    pg.fill('#nameIn', '   '); pg.click('#go'); R.check(pg.is_visible('#menu'), '只打空白也不行')
+    pg.fill('#nameIn', ''); pg.type('#nameIn', 'Ana r w')
+    R.check(pg.input_value('#nameIn') == 'Ana r w' and pg.inner_text('#nameHint') == '', '暱稱可以打空白和遊戲按鍵的字母')
+    pg.click('#go'); pg.wait_for_timeout(600)
+    R.check(J(pg, "return J.state") == 'play' and pg.evaluate("localStorage.getItem('dron.name')") == 'Ana r w' and pg.evaluate("localStorage.getItem('hanziGames.playerName')") is None, '填了就能出發、記在量詞空戰自己的位置')
+    pg.wait_for_timeout(800)
+    ops = pg.evaluate("(window.__ops||[]).filter(o=>o.p==='plays'&&o.k==='add').map(o=>o.d.name)")
+    R.check(ops == ['Ana r w'], '遊玩紀錄帶暱稱：%s' % ops)
+    msg = pg.evaluate("(()=>{let t;navigator.share=undefined;Object.defineProperty(navigator,'clipboard',{value:{writeText:async s=>{window.__cp=s}},configurable:true});window.__dron.endGame(true);const b=document.getElementById('shareBtn');b.hidden=false;b.click();return 1})()")
+    pg.wait_for_timeout(300); cp = pg.evaluate("window.__cp||''"); R.check('Ana r w' in cp, '分享成績那句話有暱稱：%s' % cp)
+    pg.reload(); pg.wait_for_timeout(2500); R.check(pg.input_value('#nameIn') == 'Ana r w', '重新整理後自動帶入暱稱')
+    R.check(not errs, '沒有網頁錯誤 %s' % errs); b.close()
+
+    # 傾斜：倒數後才記原點；前進、後退；拿到直立前後都不會翻面
+    b, pg, errs = page(p, extra="window.DeviceOrientationEvent=function(){};Object.defineProperty(screen.orientation,'angle',{get:()=>90,configurable:true});", width=844, height=390)
+    def hold_at(deg):   # 橫放、頂端朝左（angle 90），螢幕從平放抬起 deg 度；超過 90 度時感測器的讀法會翻面
+        if deg < 90: pg.evaluate(EV % (0, -deg))
+        else: pg.evaluate(EV % (180, 180 - deg - 0.001 if deg > 90 else 89.999))
+        pg.wait_for_timeout(60); return pg.evaluate("window.__dron.tilt.f")
+    pg.click('#ctrls .chip[data-v="tilt"]'); pg.click('#go'); pg.wait_for_timeout(300)
+    hold_at(20); R.check(pg.is_visible('#count') and '舒服的角度' in pg.inner_text('#count') and J(pg, "return J.state") != 'play', '按出發後先倒數，還沒開始')
+    hold_at(60); pg.wait_for_function("window.__dron.state==='play'", timeout=20000)
+    R.check(abs(hold_at(60)) < 0.01, '原點是倒數完的角度（按出發時放得平也沒關係）')
+    R.check(hold_at(45) > 0.4 and hold_at(38) > 0.99, '往前倒＝前進')
+    R.check(hold_at(75) < -0.4 and hold_at(82) < -0.99, '往自己立起來＝後退')
+    J(pg, "J.setHP(100)"); hold_at(82); t0 = J(pg, "return J.playT"); J(pg, "const D=J.D;D.x=0;D.z=0;D.y=60;D.vf=0")
+    pg.wait_for_function("window.__dron.playT>%f" % (t0 + 0.8), timeout=30000); vf = J(pg, "return J.D.vf"); R.check(vf < -3, '無人機真的往後飛：%.1f' % vf)
+    pg.click('#calib'); base = 82
+    pg.evaluate(EV % (0, -85)); pg.wait_for_timeout(60); pg.click('#calib'); pg.wait_for_timeout(60)
+    seq = [hold_at(d) for d in (80, 85, 89, 91, 95, 100, 110)]
+    R.check(all(a >= b2 - 1e-6 for a, b2 in zip(seq, seq[1:])) and seq[0] > 0 and abs(seq[1]) < 0.01 and seq[-1] < -0.99, '原點接近直立、越過直立：一路平順變成後退，不會翻面：%s' % [round(x, 2) for x in seq])
+    pg.evaluate("window.__dron.endGame(true)"); hold_at(30); pg.click('#again'); R.check(pg.is_visible('#count'), '再玩一次也倒數')
+    hold_at(50); pg.wait_for_function("window.__dron.state==='play'", timeout=20000); R.check(abs(hold_at(50)) < 0.01 and hold_at(35) > 0.4, '再玩一次重新記原點')
+    R.check(not errs, '沒有網頁錯誤 %s' % errs); b.close()
 
 print('FAILS', R.fails); sys.exit(1 if R.fails else 0)
